@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sem's Budget</title>
+
+  <!-- iOS Safari "Add to Home Screen" PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sem's Budget" />
+  <meta name="theme-color" content="#FAF6F0" />
+
+  <!-- Aesthetic Cartoon Money SVG Favicon & Dynamic 180x180 PNG Apple Touch Icon -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FAF6F0'/%3E%3Crect x='18' y='44' width='72' height='44' rx='10' fill='%236B8E78' stroke='%233D352E' stroke-width='4'/%3E%3Crect x='22' y='36' width='72' height='44' rx='10' fill='%239BB9A4' stroke='%233D352E' stroke-width='4'/%3E%3Crect x='28' y='42' width='60' height='32' rx='6' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-dasharray='4 3'/%3E%3Ccircle cx='58' cy='58' r='10' fill='%23FFFFFF' stroke='%233D352E' stroke-width='3'/%3E%3Ctext x='58' y='63' font-family='system-ui,sans-serif' font-size='13' font-weight='800' text-anchor='middle' fill='%233D352E'%3E%E2%82%B1%3C/text%3E%3Ccircle cx='88' cy='74' r='16' fill='%23E8C170' stroke='%233D352E' stroke-width='4'/%3E%3Cpath d='M92 18 L94 25 L101 27 L94 29 L92 36 L90 29 L83 27 L90 25 Z' fill='%23C97A63'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+
+  <!-- Rounded Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            linen: '#FAF6F0',
+            card: '#FFFFFF',
+            beige: '#F5EFE6',
+            sand: '#E8DFD3',
+            sandDark: '#D5C7B6',
+            espresso: '#3D352E',
+            muted: '#8C7F73',
+            sage: '#6B8E78',
+            sageSoft: '#EAF2EC',
+            terra: '#C97A63',
+            terraSoft: '#FAF0EC',
+            amber: '#D49A54',
+            amberSoft: '#FCF4E7',
+            olive: '#8A7960',
+            oliveSoft: '#F3EFE7'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-linen: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --bg-beige: #F5EFE6;
+      --border-sand: #E8DFD3;
+      --text-espresso: #3D352E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-linen);
+      color: var(--text-espresso);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 96% 2%, #F2EAE0 0%, transparent 45%),
+        radial-gradient(circle at 4% 98%, #F3ECE2 0%, transparent 45%);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    .card-shadow {
+      box-shadow: 0 8px 24px -12px rgba(61, 53, 46, 0.08), 0 2px 8px -3px rgba(61, 53, 46, 0.04);
+    }
+
+    .hero-shadow {
+      box-shadow: 0 18px 38px -14px rgba(61, 53, 46, 0.12), 0 4px 12px -4px rgba(61, 53, 46, 0.05);
+    }
+
+    .tap-scale {
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.982);
+    }
+
+    .receipt-dashed {
+      border-top: 1.5px dashed #E8DFD3;
+    }
+
+    /* Bottom Sheet Modal System */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 53, 46, 0.44);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 50;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92dvh;
+      background: #FAF6F0;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      border: 1.5px solid #E8DFD3;
+      border-bottom: none;
+      transform: translate(-50%, 105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -16px 42px rgba(61, 53, 46, 0.18);
+    }
+    .bottom-sheet.open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 18px calc(env(safe-area-inset-bottom, 20px) + 24px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast Pill */
+    .toast-pill {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 18px);
+      left: 50%;
+      transform: translate(-50%, 22px);
+      background: #3D352E;
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(61, 53, 46, 0.26);
+      white-space: nowrap;
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="flex justify-center">
+
+  <!-- ==================== MAIN MOBILE-FIRST APP CONTAINER ==================== -->
+  <div class="w-full max-w-[490px] min-h-[100dvh] flex flex-col px-4 pt-[calc(env(safe-area-inset-top,14px)+14px)] pb-[calc(env(safe-area-inset-bottom,18px)+28px)]">
+
+    <!-- ==================== HEADER WITH AESTHETIC CARTOON MONEY SVG ==================== -->
+    <header class="flex items-center justify-between mb-4 px-0.5">
+      <div class="flex items-center gap-3">
+        <!-- Cute Winged Cartoon Cash Stack & Gold Peso Coin -->
+        <div class="w-[52px] h-[52px] rounded-[18px] bg-card border-[1.5px] border-sand card-shadow flex items-center justify-center shrink-0">
+          <svg width="40" height="40" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M13 28C7 24 5 17 11 16C14 15.5 17 18 18 21" fill="#FFFFFF" stroke="#3D352E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="11" y="26" width="40" height="24" rx="6" fill="#6B8E78" stroke="#3D352E" stroke-width="2.3"/>
+            <rect x="14" y="20" width="40" height="24" rx="6" fill="#9EC0A9" stroke="#3D352E" stroke-width="2.3"/>
+            <rect x="18" y="24" width="32" height="16" rx="3.5" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+            <circle cx="34" cy="32" r="6" fill="#FFFFFF" stroke="#3D352E" stroke-width="2"/>
+            <text x="34" y="35.4" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" fill="#3D352E">₱</text>
+            <circle cx="51" cy="43" r="10" fill="#E8C170" stroke="#3D352E" stroke-width="2.3"/>
+            <circle cx="51" cy="43" r="6.4" stroke="#FFFDF7" stroke-width="1.4"/>
+            <text x="51" y="46.2" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" fill="#3D352E">₱</text>
+            <path d="M54 9L55.3 13.2L59.5 14.5L55.3 15.8L54 20L52.7 15.8L48.5 14.5L52.7 13.2L54 9Z" fill="#C97A63"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-[1.26rem] font-extrabold tracking-tight text-espresso leading-tight">Sem's Budget</h1>
+            <span class="text-[0.68rem] font-extrabold px-2 py-0.5 rounded-full bg-beige border border-sand text-muted">PHP • ₱</span>
+          </div>
+          <p id="greetingSubtitle" class="text-[0.78rem] font-semibold text-muted mt-0.5">Cozy money & group bill tracker</p>
+        </div>
+      </div>
+
+      <!-- Quick People Manager Button -->
+      <button type="button" onclick="openPeopleModal()" class="min-h-[38px] px-3 rounded-[13px] bg-card border-[1.5px] border-sand card-shadow text-[0.75rem] font-extrabold text-espresso flex items-center gap-1.5 tap-scale">
+        <span>+ People</span>
+        <span id="headerPeopleCount" class="px-1.5 py-0.5 rounded-full bg-beige text-[0.67rem] font-extrabold text-muted">3</span>
+      </button>
+    </header>
+
+    <!-- ==================== MAIN STACK ==================== -->
+    <main class="flex flex-col gap-4">
+
+      <!-- ================================================================== -->
+      <!-- 1. TOP HERO CARD: "MY REMAINING MONEY"                             -->
+      <!-- ================================================================== -->
+      <section class="rounded-[26px] bg-card border-[1.5px] border-sand hero-shadow p-5 flex flex-col items-center text-center relative overflow-hidden">
+        <span class="text-[0.75rem] font-extrabold uppercase tracking-widest text-muted">My Remaining Money</span>
+
+        <!-- Big Spendable Hero Balance -->
+        <div id="heroRemainingMoney" class="text-[2.45rem] sm:text-[2.68rem] font-extrabold tracking-tight tabular-nums text-espresso leading-tight mt-1">
+          ₱0.00
+        </div>
+
+        <p id="heroActiveFilterSummary" class="text-[0.73rem] font-semibold text-muted mt-0.5 mb-3.5">
+          All Months • All Cut-offs (Every unpaid Sem bill computed)
+        </p>
+
+        <!-- Dynamic Month Filter Pills -->
+        <div class="w-full mb-2">
+          <div id="monthFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Cut-off Filter Pills -->
+        <div class="w-full bg-linen p-1 rounded-[14px] border border-sand grid grid-cols-3 gap-1 mb-3.5">
+          <button type="button" id="cutoffBtnAll" onclick="setCutoffFilter('all')" class="min-h-[34px] rounded-[10px] text-[0.71rem] font-extrabold transition px-1">
+            All Cut-offs
+          </button>
+          <button type="button" id="cutoffBtnFirst" onclick="setCutoffFilter('1-15')" class="min-h-[34px] rounded-[10px] text-[0.71rem] font-extrabold transition px-1">
+            1–15 (EOM Pay)
+          </button>
+          <button type="button" id="cutoffBtnSecond" onclick="setCutoffFilter('16-end')" class="min-h-[34px] rounded-[10px] text-[0.71rem] font-extrabold transition px-1">
+            16–End (15th Pay)
+          </button>
+        </div>
+
+        <!-- Collapsible Math Breakdown Pill -->
+        <button type="button" onclick="toggleHeroBreakdown()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-beige/80 border border-sand text-[0.73rem] font-bold text-espresso tap-scale">
+          <span id="heroBreakdownBtnText">Tap for math breakdown</span>
+          <svg id="heroBreakdownChevron" class="transition-transform duration-200" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <!-- Collapsible Breakdown Drawer -->
+        <div id="heroBreakdownDrawer" class="hidden w-full mt-3.5 pt-3.5 receipt-dashed text-left text-[0.79rem] flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-muted">EastWest Spendable <span id="bdEwSavingsNote" class="text-[0.7rem] text-olive">(after −₱0.00 savings)</span></span>
+            <span id="bdEastwestSpendable" class="font-extrabold tabular-nums text-espresso">₱0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-muted">+ BDO Bank (VA Job Salary)</span>
+            <span id="bdBdoBalance" class="font-extrabold tabular-nums text-espresso">+ ₱0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="bdBillsLabel" class="font-semibold text-muted">− Sem's Unpaid Bills (Auto-registered)</span>
+            <span id="bdSemUnpaidBills" class="font-extrabold tabular-nums text-terra">− ₱0.00</span>
+          </div>
+          <div class="flex items-center justify-between pt-1.5 mt-0.5 border-t border-sand font-extrabold text-[0.83rem]">
+            <span class="text-espresso">= My Remaining Money</span>
+            <span id="bdFinalRemaining" class="tabular-nums text-sage">₱0.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 2. SEPARATE BANK & SAVINGS CARDS (A: EASTWEST, B: BDO, C: MAYA, D: MARIBANK) -->
+      <!-- ================================================================== -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[0.72rem] font-extrabold uppercase tracking-wider text-muted">Salary & Spendable Banks</span>
+          <span class="text-[0.7rem] font-semibold text-muted">Included in Remaining Money</span>
+        </div>
+
+        <!-- CARD A: EASTWEST BANK (PAYROLL) -->
+        <article class="rounded-[24px] bg-card border-[1.5px] border-sand card-shadow p-4 flex flex-col gap-3">
+          <div onclick="openAccountModal('eastwest', 'history')" class="cursor-pointer tap-scale flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[14px] bg-beige border border-sand flex items-center justify-center text-espresso shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-[1rem] font-extrabold text-espresso leading-tight">EastWest Bank</h2>
+                  <p id="ewSavingsSubtitle" class="text-[0.73rem] font-semibold text-olive">Payroll • Moved to savings: ₱0.00</p>
+                </div>
+              </div>
+              <span class="text-[0.71rem] font-bold text-muted px-2.5 py-0.5 rounded-full bg-linen border border-sand">History ›</span>
+            </div>
+
+            <div id="ewBalanceDisplay" class="text-[1.68rem] font-extrabold tracking-tight tabular-nums text-espresso leading-none mt-0.5">₱0.00</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <button type="button" onclick="openAccountModal('eastwest', 'add')" class="min-h-[41px] rounded-[12px] bg-sageSoft text-sage border border-sage/25 font-extrabold text-[0.79rem] tap-scale">
+              + Add
+            </button>
+            <button type="button" onclick="openAccountModal('eastwest', 'minus')" class="min-h-[41px] rounded-[12px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.79rem] tap-scale">
+              − Minus
+            </button>
+            <button type="button" onclick="openAccountModal('eastwest', 'savings')" class="min-h-[41px] rounded-[12px] bg-oliveSoft text-olive border border-olive/25 font-extrabold text-[0.76rem] tap-scale">
+              − To Savings
+            </button>
+          </div>
+
+          <div class="pt-2 receipt-dashed flex items-center justify-between text-[0.71rem] font-semibold text-muted">
+            <span id="ewUpdatedDisplay">Last updated: Not yet</span>
+            <button type="button" onclick="openAccountModal('eastwest', 'set')" class="font-bold text-espresso underline decoration-sandDark">Set exact</button>
+          </div>
+        </article>
+
+        <!-- CARD B: BDO BANK (VA JOB SALARY) -->
+        <article class="rounded-[24px] bg-card border-[1.5px] border-sand card-shadow p-4 flex flex-col gap-3">
+          <div onclick="openAccountModal('bdo', 'history')" class="cursor-pointer tap-scale flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[14px] bg-beige border border-sand flex items-center justify-center text-espresso shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-[1rem] font-extrabold text-espresso leading-tight">BDO Bank</h2>
+                  <p class="text-[0.73rem] font-semibold text-muted">VA Job Salary • Spendable</p>
+                </div>
+              </div>
+              <span class="text-[0.71rem] font-bold text-muted px-2.5 py-0.5 rounded-full bg-linen border border-sand">History ›</span>
+            </div>
+
+            <div id="bdoBalanceDisplay" class="text-[1.68rem] font-extrabold tracking-tight tabular-nums text-espresso leading-none mt-0.5">₱0.00</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" onclick="openAccountModal('bdo', 'add')" class="min-h-[41px] rounded-[12px] bg-sageSoft text-sage border border-sage/25 font-extrabold text-[0.8rem] tap-scale">
+              + Add
+            </button>
+            <button type="button" onclick="openAccountModal('bdo', 'minus')" class="min-h-[41px] rounded-[12px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.8rem] tap-scale">
+              − Minus
+            </button>
+          </div>
+
+          <div class="pt-2 receipt-dashed flex items-center justify-between text-[0.71rem] font-semibold text-muted">
+            <span id="bdoUpdatedDisplay">Last updated: Not yet</span>
+            <button type="button" onclick="openAccountModal('bdo', 'set')" class="font-bold text-espresso underline decoration-sandDark">Set exact</button>
+          </div>
+        </article>
+
+        <!-- SAVINGS & STORED STASH HEADER -->
+        <div class="flex items-center justify-between px-1 mt-1">
+          <span class="text-[0.72rem] font-extrabold uppercase tracking-wider text-muted">Savings & Stored Money</span>
+          <span class="text-[0.7rem] font-semibold text-muted">Separate from spendable</span>
+        </div>
+
+        <!-- CARD C: MY SAVINGS (MAYA) -->
+        <article class="rounded-[24px] bg-card border-[1.5px] border-sand card-shadow p-4 flex flex-col gap-3">
+          <div onclick="openAccountModal('maya', 'history')" class="cursor-pointer tap-scale flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[14px] bg-sageSoft border border-sage/25 flex items-center justify-center text-sage shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9.5a2.5 2.5 0 0 0 3 2.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-[1rem] font-extrabold text-espresso leading-tight">My Savings (Maya)</h2>
+                  <p class="text-[0.73rem] font-semibold text-muted">Personal Savings Goal</p>
+                </div>
+              </div>
+              <span class="text-[0.71rem] font-bold text-muted px-2.5 py-0.5 rounded-full bg-linen border border-sand">History ›</span>
+            </div>
+
+            <div id="mayaBalanceDisplay" class="text-[1.68rem] font-extrabold tracking-tight tabular-nums text-espresso leading-none mt-0.5">₱0.00</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" onclick="openAccountModal('maya', 'add')" class="min-h-[41px] rounded-[12px] bg-sageSoft text-sage border border-sage/25 font-extrabold text-[0.8rem] tap-scale">
+              + Add
+            </button>
+            <button type="button" onclick="openAccountModal('maya', 'minus')" class="min-h-[41px] rounded-[12px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.8rem] tap-scale">
+              − Minus
+            </button>
+          </div>
+
+          <div class="pt-2 receipt-dashed flex items-center justify-between text-[0.71rem] font-semibold text-muted">
+            <span id="mayaUpdatedDisplay">Last updated: Not yet</span>
+            <button type="button" onclick="openAccountModal('maya', 'set')" class="font-bold text-espresso underline decoration-sandDark">Set exact</button>
+          </div>
+        </article>
+
+        <!-- CARD D: MY MONEY (MARIBANK) -->
+        <article class="rounded-[24px] bg-card border-[1.5px] border-sand card-shadow p-4 flex flex-col gap-3">
+          <div onclick="openAccountModal('maribank', 'history')" class="cursor-pointer tap-scale flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[14px] bg-oliveSoft border border-olive/25 flex items-center justify-center text-olive shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-[1rem] font-extrabold text-espresso leading-tight">My Money (Maribank)</h2>
+                  <p class="text-[0.73rem] font-semibold text-muted">Stored Stash Money</p>
+                </div>
+              </div>
+              <span class="text-[0.71rem] font-bold text-muted px-2.5 py-0.5 rounded-full bg-linen border border-sand">History ›</span>
+            </div>
+
+            <div id="maribankBalanceDisplay" class="text-[1.68rem] font-extrabold tracking-tight tabular-nums text-espresso leading-none mt-0.5">₱0.00</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" onclick="openAccountModal('maribank', 'add')" class="min-h-[41px] rounded-[12px] bg-sageSoft text-sage border border-sage/25 font-extrabold text-[0.8rem] tap-scale">
+              + Add
+            </button>
+            <button type="button" onclick="openAccountModal('maribank', 'minus')" class="min-h-[41px] rounded-[12px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.8rem] tap-scale">
+              − Minus
+            </button>
+          </div>
+
+          <div class="pt-2 receipt-dashed flex items-center justify-between text-[0.71rem] font-semibold text-muted">
+            <span id="maribankUpdatedDisplay">Last updated: Not yet</span>
+            <button type="button" onclick="openAccountModal('maribank', 'set')" class="font-bold text-espresso underline decoration-sandDark">Set exact</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- 3. NEED TO PAY & GROUP BILLING (AUTO-SYNCED SEM SUMMARY + BANK CARDS) -->
+      <!-- ================================================================== -->
+      <section class="flex flex-col gap-3.5 mt-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[0.73rem] font-extrabold uppercase tracking-wider text-muted">Need to Pay & Group Billing</span>
+          <span class="text-[0.7rem] font-extrabold text-sage">Sem ★ auto-syncs to top</span>
+        </div>
+
+        <!-- SUMMARY SUB-CARD: SEM'S REGISTERED BILLS (MY SHARE ONLY) -->
+        <article class="rounded-[24px] bg-beige/75 border-[1.5px] border-sand card-shadow p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-[14px] bg-card border border-sand flex items-center justify-center text-terra shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2V7Z"/><path d="M8 10h8M8 14h5"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h2 class="text-[0.98rem] font-extrabold text-espresso">Sem's Registered Bills</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[0.65rem] font-extrabold bg-sage text-white">My Share ★</span>
+                </div>
+                <p id="semSummaryPaidMeta" class="text-[0.73rem] font-semibold text-muted">Paid ₱0.00 of ₱0.00 total</p>
+              </div>
+            </div>
+            <span id="semSummaryFilterBadge" class="px-2.5 py-1 rounded-full text-[0.68rem] font-extrabold bg-card border border-sand text-espresso shrink-0">
+              All Months
+            </span>
+          </div>
+
+          <!-- Totals Row -->
+          <div class="rounded-[18px] bg-card border border-sand p-3.5 flex items-baseline justify-between flex-wrap gap-2">
+            <div>
+              <div class="text-[0.68rem] font-extrabold uppercase tracking-wider text-muted">Sem Still Needs to Pay</div>
+              <div id="semRegisteredRemaining" class="text-[1.65rem] font-extrabold tabular-nums text-terra leading-tight mt-0.5">₱0.00</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[0.68rem] font-bold text-muted">Others Still Owe</div>
+              <div id="othersOverallRemaining" class="text-[0.95rem] font-extrabold tabular-nums text-amber">₱0.00</div>
+            </div>
+          </div>
+
+          <!-- Auto-Registered Sem Items List (Checkable right here!) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5 px-0.5">
+              <span class="text-[0.71rem] font-extrabold text-muted">Every item under Sem across your Bank Cards:</span>
+              <button type="button" id="toggleSemItemsCollapseBtn" onclick="toggleSemRegisteredList()" class="text-[0.71rem] font-extrabold text-espresso underline">Hide list</button>
+            </div>
+            <div id="semRegisteredItemsList" class="flex flex-col gap-1.5"></div>
+          </div>
+
+          <div class="pt-2 receipt-dashed flex items-center justify-between text-[0.7rem] font-semibold text-muted">
+            <span id="billsLastUpdatedDisplay">Last updated: Not yet</span>
+            <span>Auto-computed in Remaining Money</span>
+          </div>
+        </article>
+
+        <!-- ACTION TOOLBAR FOR GROUP BILLING -->
+        <div class="grid grid-cols-12 gap-2">
+          <button type="button" onclick="openGroupModal()" class="col-span-7 min-h-[46px] px-3.5 rounded-[15px] bg-espresso text-white font-extrabold text-[0.82rem] flex items-center justify-center gap-1.5 card-shadow tap-scale">
+            <span>+ Add Bank Bill Card</span>
+          </button>
+          <button type="button" onclick="openPeopleModal()" class="col-span-5 min-h-[46px] px-3 rounded-[15px] bg-card border-[1.5px] border-sand text-espresso font-extrabold text-[0.79rem] flex items-center justify-center gap-1 card-shadow tap-scale">
+            <span>Manage People</span>
+          </button>
+        </div>
+
+        <!-- MONTH-GROUPED BANK BILLING CARDS (e.g., JANUARY 2027 -> BDO, MAYA, UNIONBANK) -->
+        <div id="monthGroupedBankCards" class="flex flex-col gap-5 mt-0.5"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== FOOTER & BACKUP / RESET UTILITIES ==================== -->
+    <footer class="mt-auto pt-8 pb-3 text-center flex flex-col items-center gap-3">
+      <p class="text-[0.73rem] font-semibold text-muted max-w-[360px]">
+        Saved privately in your iPhone browser. Anything assigned to <strong class="text-espresso">Sem ★</strong> inside any Bank Card automatically updates your dashboard.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" onclick="openClearBillsConfirm()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-card border border-sand text-[0.73rem] font-extrabold text-espresso hover:border-terra hover:text-terra transition">
+          Clear Sample Bills Only
+        </button>
+        <button type="button" onclick="exportBackupJSON()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-card border border-sand text-[0.73rem] font-extrabold text-espresso hover:border-sage transition">
+          Export Backup
+        </button>
+        <button type="button" onclick="triggerImportBackup()" class="min-h-[38px] px-3.5 py-1.5 rounded-full bg-card border border-sand text-[0.73rem] font-extrabold text-espresso hover:border-sage transition">
+          Import Backup
+        </button>
+        <input id="importBackupInput" type="file" accept="application/json,.json" class="hidden" onchange="handleImportBackupFile(event)" />
+      </div>
+
+      <button type="button" onclick="openResetAllConfirm()" class="min-h-[38px] px-4 py-1.5 rounded-full bg-beige border border-sand text-[0.73rem] font-extrabold text-terra hover:bg-terraSoft transition">
+        Reset All Data to ₱0.00
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== SHARED MODAL BACKDROP ==================== -->
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeAllSheets()"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 1: BANK & SAVINGS ACCOUNT MODAL (EASTWEST / BDO / MAYA / MARI)  -->
+  <!-- ===================================================================== -->
+  <section id="accountSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="pt-3 pb-2 px-5 flex flex-col gap-2 shrink-0">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="acctModalTitle" class="text-[1.12rem] font-extrabold text-espresso">EastWest Bank</h2>
+          <p id="acctModalSubtitle" class="text-[0.75rem] font-semibold text-muted">Payroll / Salary</p>
+        </div>
+        <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-espresso font-extrabold" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll flex flex-col gap-4">
+      <div class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 text-center card-shadow">
+        <div class="text-[0.7rem] font-extrabold uppercase tracking-wider text-muted">Current Balance</div>
+        <div id="acctModalBalance" class="text-[2rem] font-extrabold tabular-nums text-espresso mt-0.5">₱0.00</div>
+        <div id="acctModalSavingsInfo" class="hidden mt-1.5 inline-block px-2.5 py-0.5 rounded-full text-[0.71rem] font-extrabold bg-oliveSoft text-olive">
+          Moved to savings: ₱0.00
+        </div>
+        <div id="acctModalUpdated" class="text-[0.71rem] font-semibold text-muted mt-1">Last updated: Not yet</div>
+      </div>
+
+      <form id="acctTxForm" onsubmit="submitAccountTransaction(event)" class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 flex flex-col gap-3 card-shadow">
+        <div id="acctModeTabs" class="grid grid-cols-4 gap-1.5">
+          <button type="button" id="tabAcctAdd" onclick="setAccountModalMode('add')" class="min-h-[40px] rounded-[11px] font-extrabold text-[0.77rem] border transition">+ Add</button>
+          <button type="button" id="tabAcctMinus" onclick="setAccountModalMode('minus')" class="min-h-[40px] rounded-[11px] font-extrabold text-[0.77rem] border transition">− Minus</button>
+          <button type="button" id="tabAcctSavings" onclick="setAccountModalMode('savings')" class="min-h-[40px] rounded-[11px] font-extrabold text-[0.73rem] border transition">− Savings</button>
+          <button type="button" id="tabAcctSet" onclick="setAccountModalMode('set')" class="min-h-[40px] rounded-[11px] font-extrabold text-[0.74rem] border transition">Set Exact</button>
+        </div>
+
+        <div>
+          <label for="acctInputAmount" id="acctAmountLabel" class="block text-[0.74rem] font-bold text-muted mb-1">Amount (PHP)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-extrabold text-muted">₱</span>
+            <input id="acctInputAmount" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00" class="w-full min-h-[46px] pl-8 pr-4 rounded-[13px] bg-linen border-[1.5px] border-sand font-extrabold text-espresso focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <!-- Pre-checked toggle when deducting savings from EastWest -->
+        <label id="alsoCreditMayaBox" class="hidden items-start gap-2.5 p-3 rounded-[14px] bg-oliveSoft/80 border border-olive/25 cursor-pointer">
+          <input id="alsoCreditMayaCheck" type="checkbox" checked class="mt-0.5 w-5 h-5 accent-[#6B8E78] rounded shrink-0" />
+          <span class="text-[0.78rem] font-bold text-espresso leading-snug">
+            Also add this amount to <strong class="text-sage">My Savings (Maya)</strong>
+            <span class="block text-[0.7rem] font-semibold text-muted">Automatically deducts from EastWest spendable money and adds to Maya Savings.</span>
+          </span>
+        </label>
+
+        <div>
+          <label for="acctInputNote" class="block text-[0.74rem] font-bold text-muted mb-1">Note (Optional)</label>
+          <input id="acctInputNote" type="text" maxlength="50" placeholder="e.g., EOM Payroll, VA Salary, Transfer" class="w-full min-h-[44px] px-3.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-semibold text-espresso focus:outline-none focus:border-sage" />
+        </div>
+
+        <button type="submit" id="acctSubmitBtn" class="min-h-[46px] w-full rounded-[14px] bg-espresso text-white font-extrabold text-[0.9rem] tap-scale">
+          Save Entry
+        </button>
+      </form>
+
+      <div>
+        <div class="text-[0.72rem] font-extrabold uppercase tracking-wider text-muted mb-2 px-1">Transaction History</div>
+        <div id="acctHistoryContainer" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 2: ADD / EDIT BANK BILLING CARD (BANK + BILLING/DUE DATE)       -->
+  <!-- ===================================================================== -->
+  <section id="groupSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="pt-3 pb-2 px-5 flex flex-col gap-2 shrink-0">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="groupModalTitle" class="text-[1.1rem] font-extrabold text-espresso">New Bank Billing Card</h2>
+          <p class="text-[0.74rem] font-semibold text-muted">Pick a bank & billing date, then add items inside</p>
+        </div>
+        <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-espresso font-extrabold">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll">
+      <form id="groupForm" onsubmit="submitBillingGroup(event)" class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 flex flex-col gap-3.5 card-shadow">
+        <input type="hidden" id="editGroupId" value="" />
+
+        <div>
+          <label for="groupBankName" class="block text-[0.75rem] font-bold text-muted mb-1.5">1. Choose or Type Bank / Card / Biller</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="pickGroupBank('BDO')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">BDO</button>
+            <button type="button" onclick="pickGroupBank('Maya')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">Maya</button>
+            <button type="button" onclick="pickGroupBank('UnionBank')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">UnionBank</button>
+            <button type="button" onclick="pickGroupBank('EastWest')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">EastWest</button>
+            <button type="button" onclick="pickGroupBank('BPI')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">BPI</button>
+            <button type="button" onclick="pickGroupBank('GCash')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">GCash</button>
+            <button type="button" onclick="pickGroupBank('Maribank')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">Maribank</button>
+            <button type="button" onclick="pickGroupBank('SPayLater')" class="px-3 py-1.5 rounded-full text-[0.74rem] font-extrabold bg-beige border border-sand text-espresso hover:border-espresso transition">SPayLater</button>
+          </div>
+          <input id="groupBankName" type="text" maxlength="32" required placeholder="Or type any custom bank/biller..." class="w-full min-h-[46px] px-3.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-extrabold text-espresso focus:outline-none focus:border-sage" />
+        </div>
+
+        <div>
+          <label for="groupDueDate" class="block text-[0.75rem] font-bold text-muted mb-1">2. Billing / Due Date (Sets Month Card Group)</label>
+          <input id="groupDueDate" type="date" required onchange="autoDetectGroupCutoff()" class="w-full min-h-[46px] px-3.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-bold text-espresso focus:outline-none focus:border-sage" />
+        </div>
+
+        <div>
+          <label class="block text-[0.75rem] font-bold text-muted mb-1.5">3. Salary Cut-off (Auto-detected from date, tap to override)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="groupCutoffFirstBtn" onclick="selectGroupCutoff('1-15')" class="min-h-[46px] px-3 py-2 rounded-[13px] border-[1.5px] text-left text-[0.76rem] font-extrabold leading-tight transition">
+              1–15 Cut-off
+              <span class="block text-[0.67rem] font-semibold opacity-80">Paid by EOM Salary</span>
+            </button>
+            <button type="button" id="groupCutoffSecondBtn" onclick="selectGroupCutoff('16-end')" class="min-h-[46px] px-3 py-2 rounded-[13px] border-[1.5px] text-left text-[0.76rem] font-extrabold leading-tight transition">
+              16–End Cut-off
+              <span class="block text-[0.67rem] font-semibold opacity-80">Paid by 15th Salary</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="groupSubmitBtn" class="min-h-[47px] w-full rounded-[14px] bg-espresso text-white font-extrabold text-[0.9rem] mt-1 tap-scale">
+          Create Bank Card & Add Items
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 3: ADD / EDIT BILLING ITEM (WITH INLINE + NEW NAME & MULTI-ADD) -->
+  <!-- ===================================================================== -->
+  <section id="itemSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="pt-3 pb-2 px-5 flex flex-col gap-2 shrink-0">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="itemModalTitle" class="text-[1.1rem] font-extrabold text-espresso">Add Billing Item</h2>
+          <p id="itemModalSubtitle" class="text-[0.75rem] font-bold text-sage">BDO • Jan 15, 2027</p>
+        </div>
+        <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-espresso font-extrabold">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll">
+      <form id="itemForm" onsubmit="submitBillItem(event, false)" class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 flex flex-col gap-3.5 card-shadow">
+        <input type="hidden" id="itemGroupId" value="" />
+        <input type="hidden" id="editItemId" value="" />
+
+        <!-- Person Selector Chips + Inline "+ New Name" -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[0.75rem] font-bold text-muted">Who is this item for?</label>
+            <button type="button" onclick="toggleInlineNewPersonBox()" class="text-[0.73rem] font-extrabold text-sage underline">
+              + Add New Name
+            </button>
+          </div>
+
+          <div id="itemPersonChips" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
+
+          <!-- Inline New Person Quick-Add Box -->
+          <div id="inlineNewPersonBox" class="hidden mt-2 p-2.5 rounded-[13px] bg-beige border border-sand items-center gap-2">
+            <input id="inlineNewPersonInput" type="text" maxlength="24" placeholder="Type new name (e.g., Mom, Bea)..." class="flex-1 min-h-[38px] px-3 rounded-[10px] bg-card border border-sand font-bold text-espresso focus:outline-none" />
+            <button type="button" onclick="saveInlineNewPerson()" class="min-h-[38px] px-3 rounded-[10px] bg-espresso text-white text-[0.76rem] font-extrabold shrink-0">
+              Add Name
+            </button>
+          </div>
+
+          <input id="itemPersonInput" type="hidden" value="Sem" />
+          <p id="itemSemAutoHint" class="text-[0.7rem] font-bold text-sage mt-1">
+            ★ Assigned to Sem — this item will automatically register on your dashboard!
+          </p>
+        </div>
+
+        <!-- Item Description -->
+        <div>
+          <label for="itemDescInput" class="block text-[0.75rem] font-bold text-muted mb-1">Item / Billing Description</label>
+          <input id="itemDescInput" type="text" maxlength="50" required placeholder="e.g., Dog food, Groceries, Installment" class="w-full min-h-[45px] px-3.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-semibold text-espresso focus:outline-none focus:border-sage" />
+        </div>
+
+        <!-- Price & Optional Initial Advance Paid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="itemAmountInput" class="block text-[0.74rem] font-bold text-muted mb-1">Item Price (₱)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 font-extrabold text-muted">₱</span>
+              <input id="itemAmountInput" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0.00" class="w-full min-h-[45px] pl-7 pr-2.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-extrabold text-espresso focus:outline-none focus:border-sage" />
+            </div>
+          </div>
+          <div>
+            <label for="itemPaidInput" class="block text-[0.74rem] font-bold text-muted mb-1">Advance Paid (Opt.)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 font-extrabold text-muted">₱</span>
+              <input id="itemPaidInput" type="number" inputmode="decimal" step="0.01" min="0" value="0" placeholder="0.00" class="w-full min-h-[45px] pl-7 pr-2.5 rounded-[13px] bg-linen border-[1.5px] border-sand font-extrabold text-espresso focus:outline-none focus:border-sage" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Save OR Save & Add Another -->
+        <div class="flex flex-col gap-2 pt-1">
+          <div class="flex gap-2">
+            <button type="button" id="deleteItemModalBtn" onclick="deleteCurrentEditingItem()" class="hidden min-h-[45px] px-4 rounded-[13px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.83rem]">
+              Delete
+            </button>
+            <button type="submit" class="flex-1 min-h-[45px] rounded-[13px] bg-sage text-white font-extrabold text-[0.88rem] tap-scale">
+              Save Item
+            </button>
+          </div>
+          <button type="button" id="saveAndAddAnotherBtn" onclick="submitBillItem(null, true)" class="min-h-[43px] w-full rounded-[13px] bg-beige border border-sand text-espresso font-extrabold text-[0.81rem] tap-scale">
+            + Save & Add Another Item to This Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 4: MANAGE PEOPLE (+ CUSTOM NAMES) MODAL                         -->
+  <!-- ===================================================================== -->
+  <section id="peopleSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="pt-3 pb-2 px-5 flex flex-col gap-2 shrink-0">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-[1.1rem] font-extrabold text-espresso">Manage People (+ Name)</h2>
+          <p class="text-[0.74rem] font-semibold text-muted">Add anyone who shares your bank cards & bills</p>
+        </div>
+        <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-espresso font-extrabold">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll flex flex-col gap-3.5">
+      <!-- Info Banner about Sem -->
+      <div class="rounded-[18px] bg-sageSoft border border-sage/25 p-3.5 text-[0.77rem] font-semibold text-espresso leading-snug">
+        <strong class="font-extrabold text-sage">Sem (Me ★)</strong> is your personal profile. Every billing item under <strong>Sem</strong> automatically registers to your dashboard & deducts from <strong>My Remaining Money</strong>. Other people's bills are tracked separately on each Bank Card!
+      </div>
+
+      <!-- Add New Custom Person Form -->
+      <form onsubmit="handleAddPersonFromManager(event)" class="rounded-[18px] bg-card border-[1.5px] border-sand p-3.5 flex items-center gap-2 card-shadow">
+        <input id="manageNewPersonInput" type="text" maxlength="24" required placeholder="Enter a new name (e.g., Mom, Bea, Josh)..." class="flex-1 min-h-[43px] px-3.5 rounded-[12px] bg-linen border border-sand font-bold text-espresso focus:outline-none focus:border-sage" />
+        <button type="submit" class="min-h-[43px] px-4 rounded-[12px] bg-espresso text-white font-extrabold text-[0.82rem] shrink-0 tap-scale">
+          + Add
+        </button>
+      </form>
+
+      <!-- Saved People List -->
+      <div>
+        <div class="text-[0.72rem] font-extrabold uppercase tracking-wider text-muted mb-2 px-1">Saved People Chips</div>
+        <div id="peopleManagerList" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 5: SINGLE-ITEM PARTIAL / ADVANCE PAYMENT MODAL                  -->
+  <!-- ===================================================================== -->
+  <section id="partialSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="pt-3 pb-2 px-5 flex flex-col gap-2 shrink-0">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="partialPersonBadge" class="text-[0.69rem] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-beige text-espresso">Edsel</span>
+          <h2 id="partialItemTitle" class="text-[1.1rem] font-extrabold text-espresso mt-0.5">Installment</h2>
+        </div>
+        <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-beige border border-sand flex items-center justify-center text-espresso font-extrabold">✕</button>
+      </div>
+    </div>
+
+    <div class="sheet-scroll flex flex-col gap-3.5">
+      <div class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 flex flex-col gap-2.5 card-shadow">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-[13px] bg-linen border border-sand">
+            <div class="text-[0.67rem] font-bold text-muted">Item Price</div>
+            <div id="partialTotalAmt" class="text-[0.95rem] font-extrabold tabular-nums text-espresso mt-0.5">₱500.00</div>
+          </div>
+          <div class="p-2 rounded-[13px] bg-amberSoft border border-amber/25">
+            <div class="text-[0.67rem] font-bold text-amber">Paid So Far</div>
+            <div id="partialPaidAmt" class="text-[0.95rem] font-extrabold tabular-nums text-amber mt-0.5">₱200.00</div>
+          </div>
+          <div class="p-2 rounded-[13px] bg-terraSoft border border-terra/25">
+            <div class="text-[0.67rem] font-bold text-terra">Remaining</div>
+            <div id="partialRemAmt" class="text-[0.95rem] font-extrabold tabular-nums text-terra mt-0.5">₱300.00</div>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full bg-beige overflow-hidden">
+          <div id="partialProgressBar" class="h-full bg-amber transition-all duration-200" style="width: 40%;"></div>
+        </div>
+      </div>
+
+      <form id="partialPayForm" onsubmit="submitPartialPayment(event)" class="rounded-[20px] bg-card border-[1.5px] border-sand p-4 flex flex-col gap-3 card-shadow">
+        <div class="grid grid-cols-2 gap-1.5 bg-linen p-1 rounded-[12px] border border-sand">
+          <button type="button" id="partialModeAddBtn" onclick="setPartialMode('add')" class="min-h-[36px] rounded-[9px] text-[0.77rem] font-extrabold transition">
+            + Add Payment
+          </button>
+          <button type="button" id="partialModeSetBtn" onclick="setPartialMode('set')" class="min-h-[36px] rounded-[9px] text-[0.77rem] font-extrabold transition">
+            Set Exact Paid
+          </button>
+        </div>
+
+        <div>
+          <label for="partialAmountInput" id="partialInputLabel" class="block text-[0.74rem] font-bold text-muted mb-1">
+            Additional Payment Received (₱)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-extrabold text-muted">₱</span>
+            <input id="partialAmountInput" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="0.00" class="w-full min-h-[46px] pl-8 pr-4 rounded-[13px] bg-linen border-[1.5px] border-sand font-extrabold text-espresso focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <button type="submit" id="partialSubmitBtn" class="min-h-[45px] w-full rounded-[13px] bg-espresso text-white font-extrabold text-[0.88rem] tap-scale">
+          Apply Payment
+        </button>
+      </form>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="partialQuickFullBtn" onclick="quickSetPartialFull()" class="min-h-[44px] rounded-[14px] bg-sageSoft text-sage border border-sage/30 font-extrabold text-[0.78rem] tap-scale px-2">
+          ✓ Pay Remaining
+        </button>
+        <button type="button" onclick="quickSetPartialZero()" class="min-h-[44px] rounded-[14px] bg-terraSoft text-terra border border-terra/25 font-extrabold text-[0.78rem] tap-scale px-2">
+          Reset Unpaid (₱0)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHEET 6: CUSTOM CONFIRMATION MODAL (NO NATIVE ALERT/CONFIRM)          -->
+  <!-- ===================================================================== -->
+  <section id="confirmSheet" class="bottom-sheet" aria-modal="true" role="dialog">
+    <div class="p-5 pb-[calc(env(safe-area-inset-bottom,18px)+22px)] flex flex-col gap-4">
+      <div class="w-11 h-1.5 rounded-full bg-sandDark mx-auto"></div>
+      <div class="text-center">
+        <h3 id="confirmSheetTitle" class="text-[1.08rem] font-extrabold text-espresso">Confirm Action</h3>
+        <p id="confirmSheetDesc" class="text-[0.82rem] font-semibold text-muted mt-1">Are you sure?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeAllSheets()" class="min-h-[45px] rounded-[14px] bg-beige border border-sand font-extrabold text-espresso text-[0.88rem]">Cancel</button>
+        <button type="button" id="confirmSheetBtn" onclick="runPendingConfirm()" class="min-h-[45px] rounded-[14px] bg-terra text-white font-extrabold text-[0.88rem]">Confirm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite">Saved</div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'sems_budget_pwa_v4';
+    const OWNER_NAME = 'sem';
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    /* ==================== PRE-LOADED REALISTIC DEMO DATA ==================== */
+    function createSampleState() {
+      const nowIso = new Date().toISOString();
+      return {
+        selectedMonth: 'all',    // 'all' (default so every unpaid Sem item computes!) or 'YYYY-MM' e.g. '2027-01'
+        selectedCutoff: 'all',   // 'all' | '1-15' | '16-end'
+        accounts: {
+          eastwest: {
+            title: 'EastWest Bank',
+            subtitle: 'Payroll / Salary • Spendable',
+            balance: 18000,
+            savingsDeducted: 2000,
+            lastUpdated: nowIso,
+            history: [
+              { id: 'ew_2', type: 'savings', amount: 2000, note: 'Transferred to Maya Savings', date: nowIso },
+              { id: 'ew_1', type: 'add', amount: 20000, note: 'EastWest Payroll Salary', date: nowIso }
+            ]
+          },
+          bdo: {
+            title: 'BDO Bank',
+            subtitle: 'VA Job Salary • Spendable',
+            balance: 15000,
+            savingsDeducted: 0,
+            lastUpdated: nowIso,
+            history: [
+              { id: 'bdo_1', type: 'add', amount: 15000, note: 'VA Job Payout', date: nowIso }
+            ]
+          },
+          maya: {
+            title: 'My Savings (Maya)',
+            subtitle: 'Personal Savings Goal',
+            balance: 12000,
+            savingsDeducted: 0,
+            lastUpdated: nowIso,
+            history: [
+              { id: 'maya_2', type: 'add', amount: 2000, note: 'From EastWest Bank', date: nowIso },
+              { id: 'maya_1', type: 'add', amount: 10000, note: 'Starting Maya Savings', date: nowIso }
+            ]
+          },
+          maribank: {
+            title: 'My Money (Maribank)',
+            subtitle: 'Stored Stash Money',
+            balance: 8500,
+            savingsDeducted: 0,
+            lastUpdated: nowIso,
+            history: [
+              { id: 'mari_1', type: 'add', amount: 8500, note: 'Stored funds in Maribank', date: nowIso }
+            ]
+          }
+        },
+        knownPeople: ['Sem', 'Nic', 'Edsel'],
+        billsLastUpdated: nowIso,
+        billingGroups: [
+          // JANUARY 2027 — CARD 1: BDO
+          {
+            id: 'grp_jan2027_bdo',
+            dueDate: '2027-01-15',
+            bank: 'BDO',
+            cutoff: '1-15',
+            items: [
+              { id: 'j_bdo_1', person: 'Sem', desc: 'Groceries & Coffee', amount: 1200, paidAmount: 0 },
+              { id: 'j_bdo_2', person: 'Nic', desc: 'Running Shoes', amount: 1500, paidAmount: 500 },
+              { id: 'j_bdo_3', person: 'Edsel', desc: 'Phone Case', amount: 350, paidAmount: 0 }
+            ]
+          },
+          // JANUARY 2027 — CARD 2: MAYA
+          {
+            id: 'grp_jan2027_maya',
+            dueDate: '2027-01-20',
+            bank: 'Maya',
+            cutoff: '16-end',
+            items: [
+              { id: 'j_maya_1', person: 'Sem', desc: 'WiFi & Cloud Subscription', amount: 999, paidAmount: 0 },
+              { id: 'j_maya_2', person: 'Nic', desc: 'Spotify Duo Share', amount: 149, paidAmount: 149 }
+            ]
+          },
+          // JANUARY 2027 — CARD 3: UNIONBANK
+          {
+            id: 'grp_jan2027_ub',
+            dueDate: '2027-01-28',
+            bank: 'UnionBank',
+            cutoff: '16-end',
+            items: [
+              { id: 'j_ub_1', person: 'Sem', desc: 'Vitamins & Skincare', amount: 650, paidAmount: 0 },
+              { id: 'j_ub_2', person: 'Edsel', desc: 'Monitor Installment', amount: 1200, paidAmount: 600 }
+            ]
+          },
+          // DECEMBER 2026 — SEM'S ORIGINAL BDO BILLING NOTE EXAMPLE
+          {
+            id: 'grp_dec2026_bdo',
+            dueDate: '2026-12-30',
+            bank: 'BDO',
+            cutoff: '16-end',
+            items: [
+              { id: 'd_bdo_1', person: 'Sem', desc: 'Dog food', amount: 100, paidAmount: 0 },
+              { id: 'd_bdo_2', person: 'Sem', desc: 'Cat litter', amount: 200, paidAmount: 0 },
+              { id: 'd_bdo_3', person: 'Nic', desc: 'bag', amount: 100, paidAmount: 0 },
+              { id: 'd_bdo_4', person: 'Nic', desc: 'shoes', amount: 100, paidAmount: 0 },
+              { id: 'd_bdo_5', person: 'Nic', desc: 'laptop cover', amount: 200, paidAmount: 0 },
+              { id: 'd_bdo_6', person: 'Edsel', desc: 'Installment', amount: 500, paidAmount: 200 }
+            ]
+          }
+        ]
+      };
+    }
+
+    function createEmptyZeroState() {
+      return {
+        selectedMonth: 'all',
+        selectedCutoff: 'all',
+        accounts: {
+          eastwest: { title: 'EastWest Bank', subtitle: 'Payroll / Salary • Spendable', balance: 0, savingsDeducted: 0, lastUpdated: null, history: [] },
+          bdo: { title: 'BDO Bank', subtitle: 'VA Job Salary • Spendable', balance: 0, savingsDeducted: 0, lastUpdated: null, history: [] },
+          maya: { title: 'My Savings (Maya)', subtitle: 'Personal Savings Goal', balance: 0, savingsDeducted: 0, lastUpdated: null, history: [] },
+          maribank: { title: 'My Money (Maribank)', subtitle: 'Stored Stash Money', balance: 0, savingsDeducted: 0, lastUpdated: null, history: [] }
+        },
+        knownPeople: ['Sem'],
+        billsLastUpdated: null,
+        billingGroups: []
+      };
+    }
+
+    /* ==================== APP STATE ==================== */
+    let state = loadState();
+    let heroBreakdownOpen = false;
+    let semListCollapsed = false;
+    let activeAccountKey = 'eastwest';
+    let activeAccountMode = 'add';
+    let tempGroupCutoff = '1-15';
+    let activePartialTarget = { groupId: null, itemId: null, mode: 'add' };
+    let pendingConfirmAction = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const sample = createSampleState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+          return sample;
+        }
+        const parsed = JSON.parse(raw);
+        const zero = createEmptyZeroState();
+        const people = Array.isArray(parsed.knownPeople) && parsed.knownPeople.length ? parsed.knownPeople : ['Sem'];
+        if (!people.some(p => normKey(p) === OWNER_NAME)) {
+          people.unshift('Sem');
+        }
+        return {
+          selectedMonth: parsed.selectedMonth || 'all',
+          selectedCutoff: parsed.selectedCutoff || 'all',
+          accounts: {
+            eastwest: { ...zero.accounts.eastwest, ...(parsed.accounts?.eastwest || {}) },
+            bdo: { ...zero.accounts.bdo, ...(parsed.accounts?.bdo || {}) },
+            maya: { ...zero.accounts.maya, ...(parsed.accounts?.maya || {}) },
+            maribank: { ...zero.accounts.maribank, ...(parsed.accounts?.maribank || {}) }
+          },
+          knownPeople: people,
+          billsLastUpdated: parsed.billsLastUpdated || null,
+          billingGroups: Array.isArray(parsed.billingGroups) ? parsed.billingGroups : []
+        };
+      } catch (err) {
+        return createSampleState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Storage full or restricted');
+      }
+    }
+
+    /* ==================== FORMATTING & UTILITY HELPERS ==================== */
+    function round2(val) {
+      return Math.round((Number(val) || 0) * 100) / 100;
+    }
+
+    function formatPHP(val) {
+      const n = round2(val);
+      const sign = n < 0 ? '−₱' : '₱';
+      return sign + Math.abs(n).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatPlain(val) {
+      return round2(val).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatTimestamp(iso) {
+      if (!iso) return 'Not yet';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      }) + ' • ' + d.toLocaleTimeString('en-PH', {
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function formatDueDate(ymd) {
+      if (!ymd) return '';
+      const [y, m, d] = ymd.split('-').map(Number);
+      if (!y || !m || !d) return ymd;
+      return `${MONTHS_SHORT[m - 1]} ${d}, ${y}`;
+    }
+
+    function formatShortMonthDay(ymd) {
+      if (!ymd) return '';
+      const [y, m, d] = ymd.split('-').map(Number);
+      if (!y || !m || !d) return ymd;
+      return `${MONTHS_SHORT[m - 1]} ${d}`;
+    }
+
+    function getMonthKey(ymd) {
+      if (!ymd || ymd.length < 7) return 'Unknown';
+      return ymd.slice(0, 7); // 'YYYY-MM'
+    }
+
+    function formatMonthKeyLabel(ym) {
+      if (!ym || ym === 'all') return 'All Months';
+      const [y, m] = ym.split('-').map(Number);
+      if (!y || !m) return ym;
+      return `${MONTHS_FULL[m - 1]} ${y}`;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function normKey(name) {
+      return (name || '').trim().toLowerCase();
+    }
+
+    function isSem(name) {
+      return normKey(name) === OWNER_NAME;
+    }
+
+    function cleanPersonDisplay(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed || isSem(trimmed)) return 'Sem';
+      const found = state.knownPeople.find(p => normKey(p) === normKey(trimmed));
+      if (found) return found;
+      return trimmed.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    }
+
+    function registerPerson(name) {
+      const clean = cleanPersonDisplay(name);
+      if (!state.knownPeople.some(p => normKey(p) === normKey(clean))) {
+        state.knownPeople.push(clean);
+      }
+      return clean;
+    }
+
+    function getBankAccentClasses(bankName) {
+      const b = normKey(bankName);
+      if (b.includes('bdo')) return 'bg-[#E9EFF8] text-[#264A7A] border-[#C9D8EE]';
+      if (b.includes('maya')) return 'bg-sageSoft text-sage border-sage/30';
+      if (b.includes('union')) return 'bg-amberSoft text-[#A8651E] border-amber/35';
+      if (b.includes('eastwest')) return 'bg-oliveSoft text-olive border-olive/30';
+      if (b.includes('bpi')) return 'bg-terraSoft text-terra border-terra/30';
+      if (b.includes('gcash')) return 'bg-[#EAF3FA] text-[#2B669A] border-[#C6DFF2]';
+      return 'bg-beige text-espresso border-sandDark';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastPill');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    /* ==================== ACCOUNT RECOMPUTE ==================== */
+    function recomputeAccount(acct) {
+      let bal = 0;
+      let sav = 0;
+      const chronological = [...(acct.history || [])].reverse();
+      chronological.forEach(tx => {
+        const amt = round2(tx.amount);
+        if (tx.type === 'set') {
+          bal = amt;
+        } else if (tx.type === 'add') {
+          bal = round2(bal + amt);
+        } else if (tx.type === 'minus') {
+          bal = round2(bal - amt);
+        } else if (tx.type === 'savings') {
+          bal = round2(bal - amt);
+          sav = round2(sav + amt);
+        }
+      });
+      acct.balance = bal;
+      acct.savingsDeducted = sav;
+    }
+
+    /* ==================== PERIOD FILTERING & BILL COMPUTATIONS ==================== */
+    function getAvailableMonths() {
+      const set = new Set();
+      state.billingGroups.forEach(g => {
+        if (g.dueDate && g.dueDate.length >= 7) {
+          set.add(getMonthKey(g.dueDate));
+        }
+      });
+      // Sort chronologically descending so Jan 2027 appears right after All Months, followed by Dec 2026
+      return Array.from(set).sort((a, b) => b.localeCompare(a));
+    }
+
+    function ensureValidMonthFilter() {
+      if (state.selectedMonth === 'all') return;
+      const months = getAvailableMonths();
+      if (!months.includes(state.selectedMonth)) {
+        state.selectedMonth = 'all';
+      }
+    }
+
+    function groupMatchesActiveFilter(grp) {
+      if (state.selectedMonth !== 'all' && getMonthKey(grp.dueDate) !== state.selectedMonth) {
+        return false;
+      }
+      if (state.selectedCutoff !== 'all' && grp.cutoff !== state.selectedCutoff) {
+        return false;
+      }
+      return true;
+    }
+
+    function clampPaid(item) {
+      const total = Math.max(0, round2(item.amount));
+      const paid = Math.min(total, Math.max(0, round2(item.paidAmount)));
+      return {
+        total,
+        paid,
+        remaining: round2(total - paid),
+        status: paid <= 0 ? 'unpaid' : paid >= total ? 'paid' : 'partial'
+      };
+    }
+
+    function computeFilteredBillsData() {
+      let semTotal = 0;
+      let semPaid = 0;
+      let semRemaining = 0;
+      let othersRemaining = 0;
+      const semItems = [];
+
+      const matchingGroups = state.billingGroups
+        .filter(g => groupMatchesActiveFilter(g))
+        .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+      matchingGroups.forEach(grp => {
+        (grp.items || []).forEach(it => {
+          const info = clampPaid(it);
+          if (isSem(it.person)) {
+            semTotal = round2(semTotal + info.total);
+            semPaid = round2(semPaid + info.paid);
+            semRemaining = round2(semRemaining + info.remaining);
+            semItems.push({
+              groupId: grp.id,
+              bank: grp.bank,
+              dueDate: grp.dueDate,
+              cutoff: grp.cutoff,
+              item: it,
+              info
+            });
+          } else {
+            othersRemaining = round2(othersRemaining + info.remaining);
+          }
+        });
+      });
+
+      return { semTotal, semPaid, semRemaining, othersRemaining, semItems, matchingGroups };
+    }
+
+    /* ==================== FILTER ACTIONS ==================== */
+    function setMonthFilter(monthKey) {
+      state.selectedMonth = monthKey;
+      saveState();
+      renderAll();
+    }
+
+    function setCutoffFilter(cutoffKey) {
+      state.selectedCutoff = cutoffKey;
+      saveState();
+      renderAll();
+    }
+
+    function toggleHeroBreakdown() {
+      heroBreakdownOpen = !heroBreakdownOpen;
+      const drawer = document.getElementById('heroBreakdownDrawer');
+      const chevron = document.getElementById('heroBreakdownChevron');
+      const txt = document.getElementById('heroBreakdownBtnText');
+      if (heroBreakdownOpen) {
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+        chevron.style.transform = 'rotate(180deg)';
+        txt.textContent = 'Hide math breakdown';
+      } else {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+        chevron.style.transform = 'rotate(0deg)';
+        txt.textContent = 'Tap for math breakdown';
+      }
+    }
+
+    function toggleSemRegisteredList() {
+      semListCollapsed = !semListCollapsed;
+      const list = document.getElementById('semRegisteredItemsList');
+      const btn = document.getElementById('toggleSemItemsCollapseBtn');
+      if (semListCollapsed) {
+        list.classList.add('hidden');
+        btn.textContent = 'Show list';
+      } else {
+        list.classList.remove('hidden');
+        btn.textContent = 'Hide list';
+      }
+    }
+
+    /* ==================== MAIN RENDER ==================== */
+    function renderAll() {
+      ensureValidMonthFilter();
+
+      // Header greeting & people count
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good morning, Sem!' : hr < 18 ? 'Good afternoon, Sem!' : 'Good evening, Sem!';
+      document.getElementById('greetingSubtitle').textContent = `${greet} Cozy money & bills tracker`;
+      document.getElementById('headerPeopleCount').textContent = state.knownPeople.length;
+
+      // Render Dynamic Month Filter Pills
+      const months = getAvailableMonths();
+      const monthPillsContainer = document.getElementById('monthFilterPills');
+      const allMonthOption = ['all', ...months];
+      monthPillsContainer.innerHTML = allMonthOption.map(mKey => {
+        const active = state.selectedMonth === mKey;
+        const label = mKey === 'all' ? 'All Months' : formatMonthKeyLabel(mKey);
+        return `
+          <button type="button" onclick="setMonthFilter('${mKey}')" class="min-h-[33px] px-3 py-1 rounded-full text-[0.73rem] shrink-0 border transition ${
+            active
+              ? 'bg-espresso text-white border-espresso font-extrabold'
+              : 'bg-linen text-muted border-sand font-bold hover:text-espresso'
+          }">
+            ${escapeHTML(label)}
+          </button>
+        `;
+      }).join('');
+
+      // Render Cut-off Pills
+      const cutoffBtns = [
+        { id: 'cutoffBtnAll', key: 'all' },
+        { id: 'cutoffBtnFirst', key: '1-15' },
+        { id: 'cutoffBtnSecond', key: '16-end' }
+      ];
+      cutoffBtns.forEach(b => {
+        const el = document.getElementById(b.id);
+        el.className = state.selectedCutoff === b.key
+          ? 'min-h-[34px] rounded-[10px] text-[0.71rem] font-extrabold bg-card text-espresso card-shadow transition px-1'
+          : 'min-h-[34px] rounded-[10px] text-[0.71rem] font-bold text-muted transition px-1';
+      });
+
+      // Compute Main Numbers
+      const ew = state.accounts.eastwest;
+      const bdo = state.accounts.bdo;
+      const maya = state.accounts.maya;
+      const mari = state.accounts.maribank;
+      const billsData = computeFilteredBillsData();
+
+      const remainingMoney = round2(ew.balance + bdo.balance - billsData.semRemaining);
+
+      // Update Hero Card
+      const heroEl = document.getElementById('heroRemainingMoney');
+      heroEl.textContent = formatPHP(remainingMoney);
+      heroEl.className = `text-[2.45rem] sm:text-[2.68rem] font-extrabold tracking-tight tabular-nums leading-tight mt-1 ${
+        remainingMoney < 0 ? 'text-terra' : 'text-espresso'
+      }`;
+
+      const monthText = formatMonthKeyLabel(state.selectedMonth);
+      const cutoffText = state.selectedCutoff === 'all'
+        ? 'All Cut-offs'
+        : state.selectedCutoff === '1-15'
+          ? '1–15 (Paid by EOM Salary)'
+          : '16–End (Paid by 15th Salary)';
+      document.getElementById('heroActiveFilterSummary').textContent = `${monthText} • ${cutoffText}`;
+
+      // Update Breakdown Drawer
+      document.getElementById('bdEwSavingsNote').textContent = `(after −${formatPHP(ew.savingsDeducted)} savings)`;
+      document.getElementById('bdEastwestSpendable').textContent = formatPHP(ew.balance);
+      document.getElementById('bdBdoBalance').textContent = '+ ' + formatPHP(bdo.balance);
+      document.getElementById('bdBillsLabel').textContent = `− Sem's Unpaid Bills (${monthText})`;
+      document.getElementById('bdSemUnpaidBills').textContent = '− ' + formatPHP(billsData.semRemaining);
+      const bdFinal = document.getElementById('bdFinalRemaining');
+      bdFinal.textContent = formatPHP(remainingMoney);
+      bdFinal.className = `tabular-nums ${remainingMoney < 0 ? 'text-terra' : 'text-sage'}`;
+
+      // Update Bank & Savings Cards
+      document.getElementById('ewBalanceDisplay').textContent = formatPHP(ew.balance);
+      document.getElementById('ewSavingsSubtitle').textContent = `Payroll • Moved to savings: ${formatPHP(ew.savingsDeducted)}`;
+      document.getElementById('ewUpdatedDisplay').textContent = 'Last updated: ' + formatTimestamp(ew.lastUpdated);
+
+      document.getElementById('bdoBalanceDisplay').textContent = formatPHP(bdo.balance);
+      document.getElementById('bdoUpdatedDisplay').textContent = 'Last updated: ' + formatTimestamp(bdo.lastUpdated);
+
+      document.getElementById('mayaBalanceDisplay').textContent = formatPHP(maya.balance);
+      document.getElementById('mayaUpdatedDisplay').textContent = 'Last updated: ' + formatTimestamp(maya.lastUpdated);
+
+      document.getElementById('maribankBalanceDisplay').textContent = formatPHP(mari.balance);
+      document.getElementById('maribankUpdatedDisplay').textContent = 'Last updated: ' + formatTimestamp(mari.lastUpdated);
+
+      // Update Sem's Registered Bills Summary Sub-Card
+      document.getElementById('semSummaryFilterBadge').textContent = state.selectedCutoff === 'all'
+        ? monthText
+        : `${monthText} • ${state.selectedCutoff === '1-15' ? '1–15' : '16–End'}`;
+      document.getElementById('semSummaryPaidMeta').textContent = `Sem paid ${formatPHP(billsData.semPaid)} of ${formatPHP(billsData.semTotal)} registered`;
+
+      const semRegRemEl = document.getElementById('semRegisteredRemaining');
+      semRegRemEl.textContent = formatPHP(billsData.semRemaining);
+      semRegRemEl.className = `text-[1.65rem] font-extrabold tabular-nums leading-tight mt-0.5 ${
+        billsData.semRemaining > 0 ? 'text-terra' : 'text-sage'
+      }`;
+      document.getElementById('othersOverallRemaining').textContent = formatPHP(billsData.othersRemaining);
+      document.getElementById('billsLastUpdatedDisplay').textContent = 'Last updated: ' + formatTimestamp(state.billsLastUpdated);
+
+      renderSemRegisteredItems(billsData.semItems);
+      renderMonthGroupedBankCards(billsData.matchingGroups);
+    }
+
+    /* ==================== RENDER SEM'S REGISTERED BILLS LIST ==================== */
+    function renderSemRegisteredItems(semItems) {
+      const listEl = document.getElementById('semRegisteredItemsList');
+      if (!semItems.length) {
+        listEl.innerHTML = `
+          <div class="rounded-[14px] bg-card/80 border border-dashed border-sandDark p-3 text-center text-[0.77rem] font-semibold text-muted">
+            No items assigned to Sem in this period. Add an item under <strong>Sem</strong> in any Bank Card below!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = semItems.map(entry => {
+        const { groupId, bank, dueDate, item, info } = entry;
+        const bankCls = getBankAccentClasses(bank);
+        return `
+          <div class="rounded-[14px] bg-card border border-sand px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button type="button" onclick="toggleSingleItemPaid('${groupId}', '${item.id}')" class="w-6 h-6 rounded-[8px] border-[1.8px] flex items-center justify-center shrink-0 transition ${
+                info.status === 'paid'
+                  ? 'bg-sage border-sage text-white'
+                  : info.status === 'partial'
+                    ? 'bg-amberSoft border-amber text-amber'
+                    : 'bg-linen border-sandDark text-transparent'
+              }" aria-label="Mark Sem bill paid">
+                ${info.status === 'paid' ? '✓' : info.status === 'partial' ? '◐' : '✓'}
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[0.63rem] font-extrabold border ${bankCls}">
+                    ${escapeHTML(bank)} • ${escapeHTML(formatShortMonthDay(dueDate))}
+                  </span>
+                  <span class="text-[0.82rem] font-bold truncate ${info.status === 'paid' ? 'line-through text-muted' : 'text-espresso'}">
+                    ${escapeHTML(item.desc)}
+                  </span>
+                </div>
+                ${
+                  info.status === 'partial'
+                    ? `<div class="text-[0.68rem] font-bold text-amber">Paid ${formatPHP(info.paid)} • Rem ${formatPHP(info.remaining)}</div>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="text-[0.84rem] font-extrabold tabular-nums ${
+                info.status === 'paid' ? 'text-sage line-through' : 'text-terra'
+              }">
+                ${formatPHP(info.status === 'paid' ? info.total : info.remaining)}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==================== RENDER MONTH-GROUPED BANK BILLING CARDS ==================== */
+    function groupItemsByPerson(items) {
+      const map = new Map();
+      (items || []).forEach(it => {
+        const key = normKey(it.person);
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            displayName: isSem(it.person) ? 'Sem' : cleanPersonDisplay(it.person),
+            isSem: isSem(it.person),
+            items: [],
+            total: 0,
+            paid: 0,
+            remaining: 0
+          });
+        }
+        const pg = map.get(key);
+        const info = clampPaid(it);
+        pg.items.push({ ...it, info });
+        pg.total = round2(pg.total + info.total);
+        pg.paid = round2(pg.paid + info.paid);
+        pg.remaining = round2(pg.remaining + info.remaining);
+      });
+
+      const arr = Array.from(map.values());
+      arr.sort((a, b) => (a.isSem === b.isSem ? 0 : a.isSem ? -1 : 1));
+      return arr;
+    }
+
+    function renderMonthGroupedBankCards(matchingGroups) {
+      const container = document.getElementById('monthGroupedBankCards');
+      if (!matchingGroups.length) {
+        container.innerHTML = `
+          <div class="rounded-[24px] border-[1.5px] border-dashed border-sandDark bg-card/75 p-6 text-center flex flex-col items-center gap-2">
+            <div class="text-[0.95rem] font-extrabold text-espresso">No Bank Billing Cards Here Yet</div>
+            <p class="text-[0.78rem] font-semibold text-muted max-w-[300px]">
+              Tap <strong>"+ Add Bank Bill Card"</strong> above to create a card for BDO, Maya, UnionBank, etc. and start adding items!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group cards by YYYY-MM (sorted descending by month so January 2027 appears at top, cards inside sorted by date)
+      const monthBuckets = new Map();
+      matchingGroups.forEach(grp => {
+        const mKey = getMonthKey(grp.dueDate);
+        if (!monthBuckets.has(mKey)) {
+          monthBuckets.set(mKey, []);
+        }
+        monthBuckets.get(mKey).push(grp);
+      });
+
+      const sortedMonthKeys = Array.from(monthBuckets.keys()).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedMonthKeys.map(mKey => {
+        const cardsInMonth = monthBuckets.get(mKey).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+        let monthSemTotal = 0;
+        let monthOverallTotal = 0;
+
+        cardsInMonth.forEach(g => {
+          (g.items || []).forEach(it => {
+            const amt = round2(it.amount);
+            monthOverallTotal = round2(monthOverallTotal + amt);
+            if (isSem(it.person)) monthSemTotal = round2(monthSemTotal + amt);
+          });
+        });
+
+        const cardsHTML = cardsInMonth.map(grp => renderSingleBankCardHTML(grp)).join('');
+
+        return `
+          <div class="flex flex-col gap-3">
+            <!-- Month Section Header (e.g., JANUARY 2027 • 3 Bank Cards) -->
+            <div class="flex items-center justify-between px-1 pt-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[0.98rem] font-extrabold text-espresso tracking-tight">${escapeHTML(formatMonthKeyLabel(mKey))}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[0.68rem] font-extrabold bg-beige border border-sand text-muted">
+                  ${cardsInMonth.length} ${cardsInMonth.length === 1 ? 'Bank Card' : 'Bank Cards'}
+                </span>
+              </div>
+              <span class="text-[0.72rem] font-extrabold text-sage tabular-nums">
+                Sem: ${formatPHP(monthSemTotal)}
+              </span>
+            </div>
+
+            <!-- Bank Billing Cards inside this Month -->
+            <div class="flex flex-col gap-3.5">
+              ${cardsHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSingleBankCardHTML(grp) {
+      const personGroups = groupItemsByPerson(grp.items);
+      let semTotal = 0;
+      let semRem = 0;
+      let othersTotal = 0;
+      let othersRem = 0;
+      let cardOverallTotal = 0;
+      let cardOverallRem = 0;
+
+      personGroups.forEach(pg => {
+        cardOverallTotal = round2(cardOverallTotal + pg.total);
+        cardOverallRem = round2(cardOverallRem + pg.remaining);
+        if (pg.isSem) {
+          semTotal = round2(semTotal + pg.total);
+          semRem = round2(semRem + pg.remaining);
+        } else {
+          othersTotal = round2(othersTotal + pg.total);
+          othersRem = round2(othersRem + pg.remaining);
+        }
+      });
+
+      const bankPillCls = getBankAccentClasses(grp.bank);
+      const cutoffTag = grp.cutoff === '1-15' ? '1–15 Cut-off' : '16–End Cut-off';
+
+      const peopleSectionsHTML = personGroups.length
+        ? personGroups.map((pg, idx) => {
+            const allPersonPaid = pg.total > 0 && pg.remaining === 0;
+            return `
+              <div class="${idx > 0 ? 'pt-3 receipt-dashed' : ''} ${
+                pg.isSem ? 'rounded-[18px] bg-sageSoft/55 border border-sage/30 p-3' : 'px-0.5'
+              }">
+                <!-- Person Header -->
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[0.88rem] font-extrabold text-espresso">
+                      ${pg.isSem ? 'Sem (Me ★)' : escapeHTML(pg.displayName)}
+                    </span>
+                    ${
+                      pg.isSem
+                        ? `<span class="px-2 py-0.5 rounded-full text-[0.63rem] font-extrabold bg-sage text-white">Auto-added to dashboard</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[0.63rem] font-bold bg-beige border border-sand text-muted">Shared bill</span>`
+                    }
+                  </div>
+                  <button type="button" onclick="togglePersonAllPaid('${grp.id}', '${escapeHTML(pg.key)}', ${!allPersonPaid})" class="text-[0.7rem] font-extrabold underline ${
+                    allPersonPaid ? 'text-muted' : 'text-sage'
+                  }">
+                    ${allPersonPaid ? 'Unmark All' : 'Mark All Paid'}
+                  </button>
+                </div>
+
+                <!-- Person's Items -->
+                <div class="flex flex-col gap-2">
+                  ${pg.items.map(it => {
+                    const { total, paid, remaining, status } = it.info;
+                    const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+                    let partialBtnHTML = '';
+                    if (status === 'paid') {
+                      partialBtnHTML = `
+                        <button type="button" onclick="openPartialModal('${grp.id}', '${it.id}')" class="px-2.5 py-0.5 rounded-full text-[0.68rem] font-extrabold bg-sageSoft text-sage border border-sage/30 tabular-nums tap-scale">
+                          PAID ${formatPHP(total)}
+                        </button>
+                      `;
+                    } else if (status === 'partial') {
+                      partialBtnHTML = `
+                        <button type="button" onclick="openPartialModal('${grp.id}', '${it.id}')" class="px-2.5 py-0.5 rounded-full text-[0.68rem] font-extrabold bg-amberSoft text-amber border border-amber/35 tabular-nums tap-scale">
+                          Paid ${formatPHP(paid)} • Rem ${formatPHP(remaining)}
+                        </button>
+                      `;
+                    } else {
+                      partialBtnHTML = `
+                        <button type="button" onclick="openPartialModal('${grp.id}', '${it.id}')" class="px-2.5 py-0.5 rounded-full text-[0.68rem] font-extrabold bg-linen text-muted border border-sand hover:border-amber hover:text-amber transition tap-scale">
+                          Partial
+                        </button>
+                      `;
+                    }
+
+                    return `
+                      <div class="rounded-[14px] bg-card border border-sand p-2.5 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <button type="button" onclick="toggleSingleItemPaid('${grp.id}', '${it.id}')" class="w-6 h-6 rounded-[8px] border-[1.8px] flex items-center justify-center shrink-0 transition ${
+                              status === 'paid'
+                                ? 'bg-sage border-sage text-white'
+                                : status === 'partial'
+                                  ? 'bg-amberSoft border-amber text-amber'
+                                  : 'bg-linen border-sandDark text-transparent'
+                            }" aria-label="Toggle item paid">
+                              ${status === 'paid' ? '✓' : status === 'partial' ? '◐' : '✓'}
+                            </button>
+                            <button type="button" onclick="openEditItemModal('${grp.id}', '${it.id}')" class="text-left min-w-0">
+                              <div class="text-[0.84rem] font-bold truncate ${
+                                status === 'paid' ? 'line-through text-muted' : 'text-espresso'
+                              }">
+                                ${escapeHTML(it.desc)}
+                              </div>
+                            </button>
+                          </div>
+
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[0.86rem] font-extrabold tabular-nums ${
+                              status === 'paid' ? 'text-muted line-through' : 'text-espresso'
+                            }">${formatPHP(total)}</span>
+                            <button type="button" onclick="openEditItemModal('${grp.id}', '${it.id}')" class="w-7 h-7 rounded-[8px] bg-linen border border-sand text-muted hover:text-espresso flex items-center justify-center text-[0.72rem]" aria-label="Edit item">✎</button>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pl-8">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            ${partialBtnHTML}
+                            ${
+                              status === 'partial'
+                                ? `<button type="button" onclick="toggleSingleItemPaid('${grp.id}', '${it.id}')" class="px-2 py-0.5 rounded-full text-[0.66rem] font-extrabold bg-sageSoft text-sage border border-sage/25 tap-scale">Pay Remaining</button>`
+                                : ''
+                            }
+                          </div>
+                          ${
+                            status === 'partial'
+                              ? `<div class="w-16 h-1.5 rounded-full bg-beige overflow-hidden shrink-0">
+                                   <div class="h-full bg-amber" style="width:${pct}%"></div>
+                                 </div>`
+                              : ''
+                          }
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Person Subtotal -->
+                <div class="mt-2 pt-1.5 border-t border-sand/70 flex items-center justify-between flex-wrap gap-1 text-[0.74rem]">
+                  <span class="font-bold text-muted">
+                    ${escapeHTML(pg.displayName)} Subtotal: <strong class="text-espresso tabular-nums">${formatPHP(pg.total)}</strong>
+                  </span>
+                  <span class="font-extrabold tabular-nums ${pg.remaining > 0 ? 'text-terra' : 'text-sage'}">
+                    ${pg.remaining > 0 ? `Unpaid: ${formatPHP(pg.remaining)}` : 'Fully Paid ✓'}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="py-4 text-center text-[0.79rem] font-semibold text-muted">No items inside this bank card yet. Tap <strong>"+ Add Billing Item"</strong> below!</div>`;
+
+      return `
+        <article class="rounded-[24px] bg-card border-[1.5px] border-sand card-shadow overflow-hidden flex flex-col">
+          <!-- Bank Card Header -->
+          <div class="bg-beige/80 px-4 py-3.5 border-b border-sand flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-0.5 rounded-full text-[0.77rem] font-extrabold border ${bankPillCls}">
+                  ${escapeHTML(grp.bank)}
+                </span>
+                <span class="text-[0.94rem] font-extrabold text-espresso">
+                  ${escapeHTML(formatDueDate(grp.dueDate))}
+                </span>
+              </div>
+              <button type="button" onclick="quickFlipGroupCutoff('${grp.id}')" class="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.67rem] font-extrabold bg-card border border-sand text-muted hover:text-espresso">
+                <span>${cutoffTag}</span>
+                <span>⇄</span>
+              </button>
+            </div>
+
+            <!-- Edit / Copy / Delete Icon Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="copyBillingGroupNote('${grp.id}')" class="h-8 px-2.5 rounded-[10px] bg-card border border-sand text-espresso font-extrabold text-[0.71rem] flex items-center gap-1 tap-scale" title="Copy formatted note">
+                Copy
+              </button>
+              <button type="button" onclick="openGroupModal('${grp.id}')" class="w-8 h-8 rounded-[10px] bg-card border border-sand text-muted hover:text-espresso flex items-center justify-center text-[0.76rem]" aria-label="Edit bank card">✎</button>
+              <button type="button" onclick="confirmDeleteGroup('${grp.id}')" class="w-8 h-8 rounded-[10px] bg-card border border-sand text-muted hover:text-terra flex items-center justify-center text-[0.8rem]" aria-label="Delete bank card">✕</button>
+            </div>
+          </div>
+
+          <!-- Grouped People & Items Body -->
+          <div class="p-4 flex flex-col gap-3.5">
+            ${peopleSectionsHTML}
+
+            <!-- Quick + Add Billing Item Button right inside the Bank Card -->
+            <button type="button" onclick="openAddItemModal('${grp.id}')" class="min-h-[42px] w-full rounded-[14px] bg-linen border-[1.5px] border-dashed border-sandDark hover:border-espresso text-espresso font-extrabold text-[0.8rem] flex items-center justify-center gap-1.5 tap-scale">
+              <span>+ Add Billing Item to ${escapeHTML(grp.bank)}</span>
+            </button>
+          </div>
+
+          <!-- Bank Card Footer Summary -->
+          <div class="bg-beige/55 px-4 py-3 receipt-dashed flex flex-col gap-1.5 text-[0.75rem]">
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="p-2 rounded-[12px] bg-sageSoft/80 border border-sage/25">
+                <div class="text-[0.65rem] font-extrabold text-sage">Sem's Share ★</div>
+                <div class="text-[0.84rem] font-extrabold tabular-nums text-espresso">${formatPHP(semTotal)}</div>
+                <div class="text-[0.63rem] font-bold ${semRem > 0 ? 'text-terra' : 'text-sage'}">${semRem > 0 ? `Rem ${formatPHP(semRem)}` : 'Paid ✓'}</div>
+              </div>
+              <div class="p-2 rounded-[12px] bg-card border border-sand">
+                <div class="text-[0.65rem] font-bold text-muted">Others' Share</div>
+                <div class="text-[0.84rem] font-extrabold tabular-nums text-espresso">${formatPHP(othersTotal)}</div>
+                <div class="text-[0.63rem] font-bold ${othersRem > 0 ? 'text-amber' : 'text-sage'}">${othersRem > 0 ? `Rem ${formatPHP(othersRem)}` : 'Paid ✓'}</div>
+              </div>
+              <div class="p-2 rounded-[12px] bg-card border border-sand">
+                <div class="text-[0.65rem] font-bold text-muted">Card Overall</div>
+                <div class="text-[0.84rem] font-extrabold tabular-nums text-espresso">${formatPHP(cardOverallTotal)}</div>
+                <div class="text-[0.63rem] font-bold text-muted">${cardOverallRem > 0 ? `Rem ${formatPHP(cardOverallRem)}` : 'All Paid ✓'}</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ==================== SHEET OPEN/CLOSE ==================== */
+    function openSheet(id) {
+      document.getElementById('sheetBackdrop').classList.add('open');
+      document.querySelectorAll('.bottom-sheet').forEach(s => {
+        if (s.id === id) s.classList.add('open');
+        else s.classList.remove('open');
+      });
+    }
+
+    function closeAllSheets() {
+      document.getElementById('sheetBackdrop').classList.remove('open');
+      document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+    }
+
+    /* ==================== BANK & SAVINGS ACCOUNT MODAL ==================== */
+    function openAccountModal(accountKey, initialMode) {
+      activeAccountKey = accountKey;
+      const acct = state.accounts[accountKey];
+      const isEastWest = accountKey === 'eastwest';
+
+      document.getElementById('acctModalTitle').textContent = acct.title;
+      document.getElementById('acctModalSubtitle').textContent = acct.subtitle;
+
+      const tabs = document.getElementById('acctModeTabs');
+      const savTab = document.getElementById('tabAcctSavings');
+      if (isEastWest) {
+        tabs.className = 'grid grid-cols-4 gap-1.5';
+        savTab.classList.remove('hidden');
+      } else {
+        tabs.className = 'grid grid-cols-3 gap-1.5';
+        savTab.classList.add('hidden');
+      }
+
+      document.getElementById('acctInputAmount').value = '';
+      document.getElementById('acctInputNote').value = '';
+      document.getElementById('alsoCreditMayaCheck').checked = true;
+
+      setAccountModalMode(initialMode === 'history' ? 'add' : initialMode);
+      renderAccountModalHistory();
+      openSheet('accountSheet');
+    }
+
+    function setAccountModalMode(mode) {
+      activeAccountMode = mode;
+      const isEastWest = activeAccountKey === 'eastwest';
+      const idleCls = 'min-h-[40px] rounded-[11px] font-bold text-[0.75rem] border border-sand bg-linen text-muted transition';
+
+      document.getElementById('tabAcctAdd').className = mode === 'add'
+        ? 'min-h-[40px] rounded-[11px] font-extrabold text-[0.77rem] border border-sage bg-sage text-white transition'
+        : idleCls;
+      document.getElementById('tabAcctMinus').className = mode === 'minus'
+        ? 'min-h-[40px] rounded-[11px] font-extrabold text-[0.77rem] border border-terra bg-terra text-white transition'
+        : idleCls;
+      document.getElementById('tabAcctSavings').className = mode === 'savings'
+        ? 'min-h-[40px] rounded-[11px] font-extrabold text-[0.73rem] border border-olive bg-olive text-white transition'
+        : (isEastWest ? idleCls : 'hidden');
+      document.getElementById('tabAcctSet').className = mode === 'set'
+        ? 'min-h-[40px] rounded-[11px] font-extrabold text-[0.74rem] border border-espresso bg-espresso text-white transition'
+        : idleCls;
+
+      const mayaBox = document.getElementById('alsoCreditMayaBox');
+      if (isEastWest && mode === 'savings') {
+        mayaBox.classList.remove('hidden');
+        mayaBox.classList.add('flex');
+      } else {
+        mayaBox.classList.add('hidden');
+        mayaBox.classList.remove('flex');
+      }
+
+      const label = document.getElementById('acctAmountLabel');
+      const btn = document.getElementById('acctSubmitBtn');
+      if (mode === 'add') {
+        label.textContent = 'Amount to Add (₱)';
+        btn.textContent = 'Save + Add';
+      } else if (mode === 'minus') {
+        label.textContent = 'Amount to Subtract (₱)';
+        btn.textContent = 'Save − Minus';
+      } else if (mode === 'savings') {
+        label.textContent = 'Savings Amount to Deduct from EastWest (₱)';
+        btn.textContent = 'Transfer to Savings';
+      } else {
+        label.textContent = 'New Exact Balance (₱)';
+        btn.textContent = 'Set Exact Balance';
+      }
+    }
+
+    function renderAccountModalHistory() {
+      const acct = state.accounts[activeAccountKey];
+      document.getElementById('acctModalBalance').textContent = formatPHP(acct.balance);
+      document.getElementById('acctModalUpdated').textContent = 'Last updated: ' + formatTimestamp(acct.lastUpdated);
+
+      const savBadge = document.getElementById('acctModalSavingsInfo');
+      if (activeAccountKey === 'eastwest' && acct.savingsDeducted > 0) {
+        savBadge.textContent = `Moved to savings: ${formatPHP(acct.savingsDeducted)}`;
+        savBadge.classList.remove('hidden');
+      } else {
+        savBadge.classList.add('hidden');
+      }
+
+      const histEl = document.getElementById('acctHistoryContainer');
+      if (!acct.history.length) {
+        histEl.innerHTML = `<div class="rounded-[15px] border border-dashed border-sandDark bg-card/60 p-4 text-center text-[0.79rem] font-semibold text-muted">No transactions recorded yet.</div>`;
+        return;
+      }
+
+      histEl.innerHTML = acct.history.map(tx => {
+        let cls = 'bg-sageSoft text-sage';
+        let sym = '+';
+        let fallback = 'Added funds';
+        if (tx.type === 'minus') { cls = 'bg-terraSoft text-terra'; sym = '−'; fallback = 'Subtracted funds'; }
+        else if (tx.type === 'savings') { cls = 'bg-oliveSoft text-olive'; sym = '−'; fallback = 'Moved to Savings'; }
+        else if (tx.type === 'set') { cls = 'bg-beige text-espresso'; sym = '='; fallback = 'Set exact balance'; }
+
+        return `
+          <div class="rounded-[15px] bg-card border border-sand px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-[10px] font-extrabold flex items-center justify-center shrink-0 ${cls}">${sym}</div>
+              <div class="min-w-0">
+                <div class="text-[0.83rem] font-bold text-espresso truncate">${escapeHTML(tx.note || fallback)}</div>
+                <div class="text-[0.68rem] font-semibold text-muted">${formatTimestamp(tx.date)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[0.85rem] font-extrabold tabular-nums text-espresso">${tx.type === 'set' ? '' : sym}${formatPHP(tx.amount)}</span>
+              <button type="button" onclick="deleteAccountTx('${tx.id}')" class="w-7 h-7 rounded-[9px] bg-linen border border-sand text-muted hover:text-terra flex items-center justify-center text-[0.75rem]">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitAccountTransaction(e) {
+      e.preventDefault();
+      const rawAmt = parseFloat(document.getElementById('acctInputAmount').value);
+      const note = document.getElementById('acctInputNote').value.trim();
+
+      if (isNaN(rawAmt) || (activeAccountMode !== 'set' && rawAmt <= 0) || rawAmt < 0) {
+        showToast('Enter a valid peso amount');
+        return;
+      }
+
+      const amt = round2(rawAmt);
+      const nowIso = new Date().toISOString();
+      const acct = state.accounts[activeAccountKey];
+
+      acct.history.unshift({
+        id: 'tx_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        type: activeAccountMode,
+        amount: amt,
+        note: note || (activeAccountMode === 'savings' ? 'Moved to Savings' : ''),
+        date: nowIso
+      });
+      recomputeAccount(acct);
+      acct.lastUpdated = nowIso;
+
+      if (activeAccountKey === 'eastwest' && activeAccountMode === 'savings' && document.getElementById('alsoCreditMayaCheck').checked) {
+        const maya = state.accounts.maya;
+        maya.history.unshift({
+          id: 'tx_' + Date.now() + '_maya',
+          type: 'add',
+          amount: amt,
+          note: note ? `${note} (from EastWest)` : 'From EastWest Bank',
+          date: nowIso
+        });
+        recomputeAccount(maya);
+        maya.lastUpdated = nowIso;
+      }
+
+      saveState();
+      renderAccountModalHistory();
+      renderAll();
+      document.getElementById('acctInputAmount').value = '';
+      document.getElementById('acctInputNote').value = '';
+      showToast('Balance updated!');
+    }
+
+    function deleteAccountTx(txId) {
+      const acct = state.accounts[activeAccountKey];
+      acct.history = acct.history.filter(t => t.id !== txId);
+      recomputeAccount(acct);
+      acct.lastUpdated = new Date().toISOString();
+      saveState();
+      renderAccountModalHistory();
+      renderAll();
+      showToast('Transaction removed');
+    }
+
+    /* ==================== BANK BILLING CARD MODAL ==================== */
+    function openGroupModal(editId) {
+      const idInput = document.getElementById('editGroupId');
+      const bankInput = document.getElementById('groupBankName');
+      const dateInput = document.getElementById('groupDueDate');
+      const titleEl = document.getElementById('groupModalTitle');
+      const submitBtn = document.getElementById('groupSubmitBtn');
+
+      if (editId) {
+        const grp = state.billingGroups.find(g => g.id === editId);
+        if (!grp) return;
+        titleEl.textContent = 'Edit Bank Billing Card';
+        submitBtn.textContent = 'Save Card Changes';
+        idInput.value = grp.id;
+        bankInput.value = grp.bank;
+        dateInput.value = grp.dueDate;
+        selectGroupCutoff(grp.cutoff);
+      } else {
+        titleEl.textContent = 'New Bank Billing Card';
+        submitBtn.textContent = 'Create Bank Card & Add Items';
+        idInput.value = '';
+        bankInput.value = '';
+        dateInput.value = new Date().toISOString().split('T')[0];
+        autoDetectGroupCutoff();
+      }
+      openSheet('groupSheet');
+    }
+
+    function pickGroupBank(bankName) {
+      document.getElementById('groupBankName').value = bankName;
+    }
+
+    function autoDetectGroupCutoff() {
+      const val = document.getElementById('groupDueDate').value;
+      if (!val) return;
+      const day = Number(val.split('-')[2]);
+      selectGroupCutoff(day <= 15 ? '1-15' : '16-end');
+    }
+
+    function selectGroupCutoff(cutoff) {
+      tempGroupCutoff = cutoff;
+      const activeCls = 'min-h-[46px] px-3 py-2 rounded-[13px] border-[1.5px] border-sage bg-sageSoft text-espresso text-left text-[0.76rem] font-extrabold leading-tight transition';
+      const idleCls = 'min-h-[46px] px-3 py-2 rounded-[13px] border-[1.5px] border-sand bg-linen text-muted text-left text-[0.76rem] font-extrabold leading-tight transition';
+      document.getElementById('groupCutoffFirstBtn').className = cutoff === '1-15' ? activeCls : idleCls;
+      document.getElementById('groupCutoffSecondBtn').className = cutoff === '16-end' ? activeCls : idleCls;
+    }
+
+    function submitBillingGroup(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editGroupId').value;
+      const bank = document.getElementById('groupBankName').value.trim();
+      const dueDate = document.getElementById('groupDueDate').value;
+
+      if (!bank || !dueDate) {
+        showToast('Please enter a bank name and billing date');
+        return;
+      }
+
+      let targetGroupId = editId;
+      if (editId) {
+        const grp = state.billingGroups.find(g => g.id === editId);
+        if (grp) {
+          grp.bank = bank;
+          grp.dueDate = dueDate;
+          grp.cutoff = tempGroupCutoff;
+        }
+      } else {
+        targetGroupId = 'grp_' + Date.now() + Math.random().toString(36).slice(2, 5);
+        state.billingGroups.push({
+          id: targetGroupId,
+          bank,
+          dueDate,
+          cutoff: tempGroupCutoff,
+          items: []
+        });
+        // Ensure active filter shows the newly created card
+        if (state.selectedMonth !== 'all' && state.selectedMonth !== getMonthKey(dueDate)) {
+          state.selectedMonth = 'all';
+        }
+        if (state.selectedCutoff !== 'all' && state.selectedCutoff !== tempGroupCutoff) {
+          state.selectedCutoff = 'all';
+        }
+      }
+
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      renderAll();
+
+      if (!editId) {
+        // Immediately open Add Billing Item modal for fast multi-item entry into the new Bank Card!
+        openAddItemModal(targetGroupId);
+        showToast(`${bank} card created — add items now!`);
+      } else {
+        closeAllSheets();
+        showToast('Bank card updated!');
+      }
+    }
+
+    function quickFlipGroupCutoff(groupId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      grp.cutoff = grp.cutoff === '1-15' ? '16-end' : '1-15';
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      renderAll();
+      showToast(`Switched to ${grp.cutoff === '1-15' ? '1–15' : '16–End'} cut-off`);
+    }
+
+    function confirmDeleteGroup(groupId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      openConfirm(
+        `Delete ${grp.bank} (${formatDueDate(grp.dueDate)})?`,
+        'This removes this Bank Billing Card and all items inside it.',
+        'Delete Card',
+        () => {
+          state.billingGroups = state.billingGroups.filter(g => g.id !== groupId);
+          state.billsLastUpdated = new Date().toISOString();
+          saveState();
+          closeAllSheets();
+          renderAll();
+          showToast('Bank card deleted');
+        }
+      );
+    }
+
+    /* ==================== MANAGE PEOPLE (+ CUSTOM NAMES) ==================== */
+    function openPeopleModal() {
+      document.getElementById('manageNewPersonInput').value = '';
+      renderPeopleManagerList();
+      openSheet('peopleSheet');
+    }
+
+    function countPersonItems(personName) {
+      let count = 0;
+      const key = normKey(personName);
+      state.billingGroups.forEach(g => {
+        (g.items || []).forEach(it => {
+          if (normKey(it.person) === key) count++;
+        });
+      });
+      return count;
+    }
+
+    function renderPeopleManagerList() {
+      const listEl = document.getElementById('peopleManagerList');
+      const ordered = ['Sem', ...state.knownPeople.filter(p => !isSem(p))];
+
+      listEl.innerHTML = ordered.map(person => {
+        const semOwner = isSem(person);
+        const itemCount = countPersonItems(person);
+        return `
+          <div class="rounded-[15px] bg-card border border-sand px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full font-extrabold text-[0.78rem] flex items-center justify-center ${
+                semOwner ? 'bg-sage text-white' : 'bg-beige text-espresso border border-sand'
+              }">
+                ${escapeHTML(person.charAt(0).toUpperCase())}
+              </div>
+              <div>
+                <div class="text-[0.86rem] font-extrabold text-espresso">
+                  ${semOwner ? 'Sem (Me ★)' : escapeHTML(person)}
+                </div>
+                <div class="text-[0.69rem] font-semibold text-muted">
+                  ${semOwner ? 'Locked owner • Auto-syncs to dashboard' : `${itemCount} billing ${itemCount === 1 ? 'item' : 'items'} recorded`}
+                </div>
+              </div>
+            </div>
+            ${
+              semOwner
+                ? `<span class="px-2.5 py-1 rounded-full text-[0.67rem] font-extrabold bg-sageSoft text-sage">Default ★</span>`
+                : `<button type="button" onclick="removeCustomPerson('${escapeHTML(person)}')" class="px-2.5 py-1 rounded-full text-[0.7rem] font-extrabold bg-linen border border-sand text-muted hover:text-terra hover:border-terra transition">Remove</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleAddPersonFromManager(e) {
+      e.preventDefault();
+      const input = document.getElementById('manageNewPersonInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      if (state.knownPeople.some(p => normKey(p) === normKey(raw))) {
+        showToast('That name is already in your list');
+        return;
+      }
+
+      const added = registerPerson(raw);
+      saveState();
+      input.value = '';
+      renderPeopleManagerList();
+      renderAll();
+      showToast(`Added ${added}!`);
+    }
+
+    function removeCustomPerson(name) {
+      if (isSem(name)) return;
+      state.knownPeople = state.knownPeople.filter(p => normKey(p) !== normKey(name));
+      saveState();
+      renderPeopleManagerList();
+      renderAll();
+      showToast(`Removed ${name} from quick chips`);
+    }
+
+    /* ==================== ADD / EDIT BILLING ITEM MODAL ==================== */
+    function renderItemPersonChips(selectedName) {
+      const wrap = document.getElementById('itemPersonChips');
+      const ordered = ['Sem', ...state.knownPeople.filter(p => !isSem(p))];
+      wrap.innerHTML = ordered.map(p => {
+        const active = normKey(p) === normKey(selectedName);
+        const semFlag = isSem(p);
+        return `
+          <button type="button" onclick="selectItemPersonChip('${escapeHTML(p)}')" class="min-h-[36px] px-3.5 py-1 rounded-full text-[0.76rem] transition border ${
+            active
+              ? (semFlag ? 'bg-sage text-white border-sage font-extrabold' : 'bg-espresso text-white border-espresso font-extrabold')
+              : 'bg-beige text-espresso border-sand font-bold hover:border-espresso'
+          }">
+            ${semFlag ? 'Sem (Me ★)' : escapeHTML(p)}
+          </button>
+        `;
+      }).join('');
+
+      const hint = document.getElementById('itemSemAutoHint');
+      if (isSem(selectedName)) {
+        hint.textContent = '★ Assigned to Sem — automatically registers to your dashboard & Remaining Money!';
+        hint.className = 'text-[0.71rem] font-bold text-sage mt-1.5';
+      } else {
+        hint.textContent = `Assigned to ${cleanPersonDisplay(selectedName)} — tracked inside this card only (won't deduct Sem's money).`;
+        hint.className = 'text-[0.71rem] font-semibold text-muted mt-1.5';
+      }
+    }
+
+    function selectItemPersonChip(name) {
+      document.getElementById('itemPersonInput').value = name;
+      renderItemPersonChips(name);
+    }
+
+    function toggleInlineNewPersonBox() {
+      const box = document.getElementById('inlineNewPersonBox');
+      if (box.classList.contains('hidden')) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        document.getElementById('inlineNewPersonInput').focus();
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function saveInlineNewPerson() {
+      const inp = document.getElementById('inlineNewPersonInput');
+      const raw = inp.value.trim();
+      if (!raw) {
+        showToast('Type a name first');
+        return;
+      }
+      const clean = registerPerson(raw);
+      saveState();
+      inp.value = '';
+      document.getElementById('inlineNewPersonBox').classList.add('hidden');
+      document.getElementById('inlineNewPersonBox').classList.remove('flex');
+      selectItemPersonChip(clean);
+      renderAll();
+      showToast(`Added ${clean}!`);
+    }
+
+    function openAddItemModal(groupId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+
+      document.getElementById('itemModalTitle').textContent = 'Add Billing Item';
+      document.getElementById('itemModalSubtitle').textContent = `${grp.bank} • ${formatDueDate(grp.dueDate)}`;
+      document.getElementById('itemGroupId').value = groupId;
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemPersonInput').value = 'Sem';
+      document.getElementById('itemDescInput').value = '';
+      document.getElementById('itemAmountInput').value = '';
+      document.getElementById('itemPaidInput').value = '0';
+      document.getElementById('inlineNewPersonBox').classList.add('hidden');
+      document.getElementById('inlineNewPersonBox').classList.remove('flex');
+      document.getElementById('deleteItemModalBtn').classList.add('hidden');
+      document.getElementById('saveAndAddAnotherBtn').classList.remove('hidden');
+
+      renderItemPersonChips('Sem');
+      openSheet('itemSheet');
+    }
+
+    function openEditItemModal(groupId, itemId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      const item = (grp.items || []).find(i => i.id === itemId);
+      if (!item) return;
+
+      const cleanName = cleanPersonDisplay(item.person);
+      registerPerson(cleanName);
+
+      document.getElementById('itemModalTitle').textContent = 'Edit Billing Item';
+      document.getElementById('itemModalSubtitle').textContent = `${grp.bank} • ${formatDueDate(grp.dueDate)}`;
+      document.getElementById('itemGroupId').value = groupId;
+      document.getElementById('editItemId').value = itemId;
+      document.getElementById('itemPersonInput').value = cleanName;
+      document.getElementById('itemDescInput').value = item.desc;
+      document.getElementById('itemAmountInput').value = item.amount;
+      document.getElementById('itemPaidInput').value = item.paidAmount || 0;
+      document.getElementById('inlineNewPersonBox').classList.add('hidden');
+      document.getElementById('inlineNewPersonBox').classList.remove('flex');
+      document.getElementById('deleteItemModalBtn').classList.remove('hidden');
+      document.getElementById('saveAndAddAnotherBtn').classList.add('hidden');
+
+      renderItemPersonChips(cleanName);
+      openSheet('itemSheet');
+    }
+
+    function submitBillItem(e, keepOpenForAnother) {
+      if (e) e.preventDefault();
+      const groupId = document.getElementById('itemGroupId').value;
+      const editItemId = document.getElementById('editItemId').value;
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+
+      const personClean = registerPerson(document.getElementById('itemPersonInput').value || 'Sem');
+      const desc = document.getElementById('itemDescInput').value.trim();
+      const amount = round2(parseFloat(document.getElementById('itemAmountInput').value));
+      const rawPaid = round2(parseFloat(document.getElementById('itemPaidInput').value) || 0);
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        showToast('Enter an item description and valid price');
+        return;
+      }
+
+      const paidAmount = Math.min(amount, Math.max(0, rawPaid));
+
+      if (editItemId) {
+        const existing = grp.items.find(i => i.id === editItemId);
+        if (existing) {
+          existing.person = personClean;
+          existing.desc = desc;
+          existing.amount = amount;
+          existing.paidAmount = paidAmount;
+        }
+      } else {
+        grp.items.push({
+          id: 'itm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          person: personClean,
+          desc,
+          amount,
+          paidAmount
+        });
+      }
+
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      renderAll();
+
+      if (keepOpenForAnother && !editItemId) {
+        // Keep current person chip selected so adding 3 items for Nic or Sem takes seconds!
+        document.getElementById('itemDescInput').value = '';
+        document.getElementById('itemAmountInput').value = '';
+        document.getElementById('itemPaidInput').value = '0';
+        document.getElementById('itemDescInput').focus();
+        showToast(`Saved under ${personClean} — add next item!`);
+      } else {
+        closeAllSheets();
+        showToast(editItemId ? 'Item updated!' : `Added to ${grp.bank} (${personClean})`);
+      }
+    }
+
+    function deleteCurrentEditingItem() {
+      const groupId = document.getElementById('itemGroupId').value;
+      const editItemId = document.getElementById('editItemId').value;
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp || !editItemId) return;
+
+      grp.items = grp.items.filter(i => i.id !== editItemId);
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      closeAllSheets();
+      renderAll();
+      showToast('Item deleted');
+    }
+
+    /* ==================== SINGLE-ITEM PAID & PARTIAL PAYMENT ==================== */
+    function toggleSingleItemPaid(groupId, itemId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      const item = grp.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const info = clampPaid(item);
+      if (info.status === 'paid') {
+        item.paidAmount = 0;
+        showToast(`${item.desc} marked unpaid`);
+      } else {
+        item.paidAmount = info.total;
+        showToast(`${item.desc} marked paid!`);
+      }
+
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      renderAll();
+    }
+
+    function togglePersonAllPaid(groupId, personKey, markPaid) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      grp.items.forEach(it => {
+        if (normKey(it.person) === personKey) {
+          it.paidAmount = markPaid ? round2(it.amount) : 0;
+        }
+      });
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      renderAll();
+      showToast(markPaid ? 'Marked all paid!' : 'Marked unpaid');
+    }
+
+    function openPartialModal(groupId, itemId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+      const item = grp.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      activePartialTarget = { groupId, itemId, mode: 'add' };
+      refreshPartialModalUI();
+      setPartialMode('add');
+      openSheet('partialSheet');
+    }
+
+    function getActivePartialItem() {
+      const grp = state.billingGroups.find(g => g.id === activePartialTarget.groupId);
+      if (!grp) return null;
+      return grp.items.find(i => i.id === activePartialTarget.itemId) || null;
+    }
+
+    function refreshPartialModalUI() {
+      const item = getActivePartialItem();
+      if (!item) return;
+      const info = clampPaid(item);
+
+      document.getElementById('partialPersonBadge').textContent = isSem(item.person) ? 'Sem (Me ★)' : cleanPersonDisplay(item.person);
+      document.getElementById('partialItemTitle').textContent = item.desc;
+      document.getElementById('partialTotalAmt').textContent = formatPHP(info.total);
+      document.getElementById('partialPaidAmt').textContent = formatPHP(info.paid);
+      document.getElementById('partialRemAmt').textContent = formatPHP(info.remaining);
+      document.getElementById('partialQuickFullBtn').textContent = info.remaining > 0
+        ? `✓ Pay Remaining (${formatPHP(info.remaining)})`
+        : `✓ Fully Paid (${formatPHP(info.total)})`;
+
+      const pct = info.total > 0 ? Math.min(100, Math.round((info.paid / info.total) * 100)) : 0;
+      const bar = document.getElementById('partialProgressBar');
+      bar.style.width = pct + '%';
+      bar.className = `h-full transition-all duration-200 ${info.remaining === 0 ? 'bg-sage' : 'bg-amber'}`;
+    }
+
+    function setPartialMode(mode) {
+      activePartialTarget.mode = mode;
+      const item = getActivePartialItem();
+      const info = item ? clampPaid(item) : { paid: 0, remaining: 0 };
+
+      const addBtn = document.getElementById('partialModeAddBtn');
+      const setBtn = document.getElementById('partialModeSetBtn');
+      const label = document.getElementById('partialInputLabel');
+      const input = document.getElementById('partialAmountInput');
+      const submit = document.getElementById('partialSubmitBtn');
+
+      if (mode === 'add') {
+        addBtn.className = 'min-h-[36px] rounded-[9px] text-[0.77rem] font-extrabold bg-card text-espresso card-shadow transition';
+        setBtn.className = 'min-h-[36px] rounded-[9px] text-[0.77rem] font-bold text-muted transition';
+        label.textContent = `Additional Advance / Partial Payment (Rem: ${formatPHP(info.remaining)})`;
+        input.value = '';
+        input.placeholder = info.remaining > 0 ? info.remaining.toFixed(2) : '0.00';
+        submit.textContent = '+ Add Partial Payment';
+      } else {
+        setBtn.className = 'min-h-[36px] rounded-[9px] text-[0.77rem] font-extrabold bg-card text-espresso card-shadow transition';
+        addBtn.className = 'min-h-[36px] rounded-[9px] text-[0.77rem] font-bold text-muted transition';
+        label.textContent = 'Set Exact Total Paid So Far (₱)';
+        input.value = info.paid > 0 ? info.paid : '';
+        input.placeholder = '0.00';
+        submit.textContent = 'Save Exact Paid Amount';
+      }
+    }
+
+    function submitPartialPayment(e) {
+      e.preventDefault();
+      const item = getActivePartialItem();
+      if (!item) return;
+
+      const val = round2(parseFloat(document.getElementById('partialAmountInput').value));
+      if (isNaN(val) || val < 0) {
+        showToast('Enter a valid amount');
+        return;
+      }
+
+      const info = clampPaid(item);
+      if (activePartialTarget.mode === 'add') {
+        if (val <= 0) {
+          showToast('Enter a payment greater than ₱0');
+          return;
+        }
+        item.paidAmount = Math.min(info.total, round2(info.paid + val));
+      } else {
+        item.paidAmount = Math.min(info.total, Math.max(0, val));
+      }
+
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      closeAllSheets();
+      renderAll();
+      showToast('Partial payment saved!');
+    }
+
+    function quickSetPartialFull() {
+      const item = getActivePartialItem();
+      if (!item) return;
+      item.paidAmount = round2(item.amount);
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      closeAllSheets();
+      renderAll();
+      showToast('Remaining balance marked paid!');
+    }
+
+    function quickSetPartialZero() {
+      const item = getActivePartialItem();
+      if (!item) return;
+      item.paidAmount = 0;
+      state.billsLastUpdated = new Date().toISOString();
+      saveState();
+      closeAllSheets();
+      renderAll();
+      showToast('Reset to unpaid (₱0.00)');
+    }
+
+    /* ==================== COPY BILLING NOTE FOR MESSENGER ==================== */
+    function copyBillingGroupNote(groupId) {
+      const grp = state.billingGroups.find(g => g.id === groupId);
+      if (!grp) return;
+
+      const header = `${formatDueDate(grp.dueDate)} (${grp.bank})`;
+      const personGroups = groupItemsByPerson(grp.items);
+      let overallTotal = 0;
+      let overallRem = 0;
+
+      const sections = personGroups.map(pg => {
+        overallTotal = round2(overallTotal + pg.total);
+        overallRem = round2(overallRem + pg.remaining);
+
+        const lines = pg.items.map(it => {
+          const { total, paid, remaining, status } = it.info;
+          let statusNote = '';
+          if (status === 'paid') statusNote = ' [PAID]';
+          else if (status === 'partial') statusNote = ` [Paid ₱${formatPlain(paid)}, Rem ₱${formatPlain(remaining)}]`;
+          return `${pg.displayName} - ${it.desc} ₱${formatPlain(total)}${statusNote}`;
+        });
+
+        if (pg.paid > 0 && pg.remaining > 0) {
+          lines.push(`total: ₱${formatPlain(pg.total)} (Paid: ₱${formatPlain(pg.paid)} | Rem: ₱${formatPlain(pg.remaining)})`);
+        } else if (pg.total > 0 && pg.remaining === 0) {
+          lines.push(`total: ₱${formatPlain(pg.total)} (FULLY PAID)`);
+        } else {
+          lines.push(`total: ₱${formatPlain(pg.total)}`);
+        }
+        return lines.join('\n');
+      });
+
+      const footer = overallRem < overallTotal
+        ? `Overall Total: ₱${formatPlain(overallTotal)}\nOverall Remaining: ₱${formatPlain(overallRem)}`
+        : `Overall Total: ₱${formatPlain(overallTotal)}`;
+
+      const textToCopy = `${header}\n\n${sections.join('\n\n')}\n\n${footer}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = textToCopy;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${grp.bank} billing note!`);
+      } catch (err) {
+        showToast('Unable to copy in this preview');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== BACKUP EXPORT / IMPORT & RESET UTILITIES ==================== */
+    function openConfirm(title, desc, btnText, onConfirm) {
+      document.getElementById('confirmSheetTitle').textContent = title;
+      document.getElementById('confirmSheetDesc').textContent = desc;
+      document.getElementById('confirmSheetBtn').textContent = btnText;
+      pendingConfirmAction = onConfirm;
+      openSheet('confirmSheet');
+    }
+
+    function runPendingConfirm() {
+      if (typeof pendingConfirmAction === 'function') {
+        const fn = pendingConfirmAction;
+        pendingConfirmAction = null;
+        fn();
+      } else {
+        closeAllSheets();
+      }
+    }
+
+    function openClearBillsConfirm() {
+      openConfirm(
+        'Clear Sample Bills Only?',
+        'This keeps your EastWest, BDO, Maya Savings, and Maribank balances intact, and clears all Bank Billing Cards so you can add your real bills.',
+        'Clear Bills Only',
+        () => {
+          state.billingGroups = [];
+          state.selectedMonth = 'all';
+          state.selectedCutoff = 'all';
+          state.billsLastUpdated = new Date().toISOString();
+          saveState();
+          closeAllSheets();
+          renderAll();
+          showToast('All sample bills cleared!');
+        }
+      );
+    }
+
+    function openResetAllConfirm() {
+      openConfirm(
+        'Reset All Data to ₱0.00?',
+        'This resets all four bank/savings balances and clears all Bank Billing Cards to ₱0.00 so you can start completely fresh.',
+        'Reset Everything',
+        () => {
+          state = createEmptyZeroState();
+          saveState();
+          closeAllSheets();
+          renderAll();
+          showToast('All balances & bills reset to ₱0.00!');
+        }
+      );
+    }
+
+    function exportBackupJSON() {
+      try {
+        const dataStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const today = new Date().toISOString().split('T')[0];
+        a.href = url;
+        a.download = `sems-budget-backup-${today}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup file downloaded!');
+      } catch (err) {
+        showToast('Could not export backup');
+      }
+    }
+
+    function triggerImportBackup() {
+      const inp = document.getElementById('importBackupInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleImportBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.accounts) {
+            showToast('Invalid backup JSON file');
+            return;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          renderAll();
+          showToast('Backup restored!');
+        } catch (err) {
+          showToast('Could not read backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==================== DYNAMIC 180x180 CARTOON MONEY PNG FOR iOS HOME SCREEN ==================== */
+    function generateCartoonMoneyTouchIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FAF6F0';
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.fillStyle = '#F5EFE6';
+        ctx.beginPath();
+        ctx.arc(90, 92, 68, 0, Math.PI * 2);
+        ctx.fill();
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        // Back Sage Bill
+        roundRect(24, 68, 108, 64, 16);
+        ctx.fillStyle = '#6B8E78';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#3D352E';
+        ctx.stroke();
+
+        // Front Soft Sage Bill
+        roundRect(34, 50, 108, 64, 16);
+        ctx.fillStyle = '#9EC0A9';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#3D352E';
+        ctx.stroke();
+
+        // Inner Cream Dashed Stitch
+        ctx.save();
+        ctx.setLineDash([7, 6]);
+        roundRect(45, 61, 86, 42, 10);
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.restore();
+
+        // Medallion
+        ctx.beginPath();
+        ctx.arc(88, 82, 16, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#3D352E';
+        ctx.stroke();
+
+        ctx.fillStyle = '#3D352E';
+        ctx.font = '800 20px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('₱', 88, 83);
+
+        // Gold Coin
+        ctx.beginPath();
+        ctx.arc(134, 116, 26, 0, Math.PI * 2);
+        ctx.fillStyle = '#E8C170';
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#3D352E';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(134, 116, 17, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFFDF7';
+        ctx.stroke();
+
+        ctx.fillStyle = '#3D352E';
+        ctx.font = '800 21px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText('₱', 134, 117);
+
+        // Terracotta Sparkle
+        ctx.fillStyle = '#C97A63';
+        ctx.beginPath();
+        const sx = 142, sy = 30;
+        ctx.moveTo(sx, sy - 13);
+        ctx.lineTo(sx + 4, sy - 4);
+        ctx.lineTo(sx + 13, sy);
+        ctx.lineTo(sx + 4, sy + 4);
+        ctx.lineTo(sx, sy + 13);
+        ctx.lineTo(sx - 4, sy + 4);
+        ctx.lineTo(sx - 13, sy);
+        ctx.lineTo(sx - 4, sy - 4);
+        ctx.closePath();
+        ctx.fill();
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const touchLink = document.getElementById('appleTouchIcon');
+        const favLink = document.getElementById('faviconLink');
+        if (touchLink) touchLink.href = pngUrl;
+        if (favLink) favLink.href = pngUrl;
+      } catch (e) {
+        // Fallback SVG remains active
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generateCartoonMoneyTouchIcon();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
